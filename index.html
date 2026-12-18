@@ -207,6 +207,10 @@
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .officers .sched td { color: var(--ink); }
   .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .officers .copy-chip { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .officers .copy-chip:hover { border-color: var(--accent); }
+  .officers .copy-chip.done { background: var(--c3-bg); color: var(--c3-fg); border-color: var(--c3-fg); }
+  .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
   .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
   .officers .of-head .of-title { margin: 0; }
   @media (max-width: 700px) { .officers { margin-left: 0; } }
@@ -843,15 +847,16 @@ function officerBox(list, per) {
     var ptb = make('tbody');
     var r1 = make('tr');
     var h1 = make('th', '', '학급 회장 · 부회장'); h1.scope = 'row'; r1.appendChild(h1);
-    r1.appendChild(make('td', '', per.term1)); r1.appendChild(make('td', '', per.term2));
+    r1.appendChild(copyCell(per.term1)); r1.appendChild(copyCell(per.term2));
     ptb.appendChild(r1);
     if (per.council) {
       var r2 = make('tr');
       var h2 = make('th', '', '학생회'); h2.scope = 'row'; r2.appendChild(h2);
-      var c2 = make('td', '', per.council); c2.colSpan = 2; r2.appendChild(c2);
+      var c2 = copyCell(per.council); c2.colSpan = 2; r2.appendChild(c2);
       ptb.appendChild(r2);
     }
     pt.appendChild(ptb); box.appendChild(pt);
+    box.appendChild(make('p', 'of-hint', '날짜를 누르면 (괄호까지) 복사됩니다. 특기사항에 붙여 넣으세요.'));
   }
   if (!list.length) return box;
   var tt = make('div', 'of-head');
@@ -871,6 +876,33 @@ function officerBox(list, per) {
   });
   t.appendChild(tb); box.appendChild(t);
   return box;
+}
+
+// 임기 칸: «(날짜)» 를 보여 주고, 누르면 그대로 복사한다
+function copyCell(range) {
+  var text = '(' + range + ')';
+  var td = make('td');
+  var b = make('button', 'copy-chip', text);
+  b.type = 'button';
+  b.title = '눌러서 복사';
+  b.onclick = function () {
+    var done = function () {
+      b.textContent = '복사됨 ✓'; b.classList.add('done');
+      setTimeout(function () { b.textContent = text; b.classList.remove('done'); }, 1200);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  };
+  td.appendChild(b);
+  return td;
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
 }
 
 // 이 반 임원 명단만 새 창에 띄워 인쇄한다(파일을 따로 올리지 않는다)
