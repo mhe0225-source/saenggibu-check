@@ -191,6 +191,13 @@
   .guide .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .guide .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
   .guide .sched td { color: var(--sub); }
+  .officers { margin: 4px 0 12px 34px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px dashed var(--line); }
+  .officers .of-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .officers .sched { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+  .officers .sched th, .officers .sched td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
+  .officers .sched td { color: var(--ink); }
+  @media (max-width: 700px) { .officers { margin-left: 0; } }
   .guide ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
 
   /* 대문 오른쪽 QR: 어두운 화면에서도 찍히도록 늘 흰 바탕 · 검은 점 */
@@ -725,7 +732,10 @@ function renderSections(box) {
     if (CK.chips[sec.no]) CK.chips[sec.no].head = hc;
     card.appendChild(head);
     if (sec.print) card.appendChild(printHow(sec.print));
-    sec.items.forEach(function (it) { card.appendChild(sentenceRow(it, sec)); });
+    sec.items.forEach(function (it) {
+      card.appendChild(sentenceRow(it, sec));
+      if (/^\[자율활동\]/.test(it.text) && d.officers && d.officers.length) card.appendChild(officerBox(d.officers));
+    });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
   });
@@ -741,6 +751,24 @@ function printHow(p) {
   var opts = make('div', 'ph-opts');
   p.opts.forEach(function (o) { opts.appendChild(make('span', 'ph-opt ' + (o.on ? 'yes' : 'no'), o.label + ' ' + (o.on ? 'O' : 'X'))); });
   box.appendChild(opts);
+  return box;
+}
+
+// 자율활동 문장 아래: 이 반 임원(1학기 · 2학기 학급 회장 · 부회장, 학생회) — 특기사항에 들어갔는지 맞춰 보는 용도
+function officerBox(list) {
+  var box = make('div', 'officers');
+  box.appendChild(make('p', 'of-title', '이 반 임원 명단 (특기사항 입력 확인용)'));
+  var t = make('table', 'sched');
+  var hr = make('tr');
+  ['구분', '직책', '학번', '이름'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+  var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+  var tb = make('tbody');
+  list.forEach(function (o) {
+    var tr = make('tr');
+    [o.term, o.role, o.hakbeon, o.name].forEach(function (v) { tr.appendChild(make('td', '', v)); });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); box.appendChild(t);
   return box;
 }
 
