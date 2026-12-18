@@ -218,6 +218,22 @@
   .qr svg { display: block; width: 128px; height: 128px; }
   .qr figcaption { font-size: 12px; line-height: 1.4; color: #4a4238; margin-top: 4px; }
   @media (max-width: 700px), (pointer: coarse) { .qr { display: none; } }
+  /* 입력 시 유의사항 (펼쳐 보는 노란 상자) */
+  .tips { margin: 12px 0; padding: 12px 16px; border: 2px solid #e0a800; border-radius: 14px; background: #fff6cc; color: #3d2f00; }
+  .tips summary { cursor: pointer; font-weight: 800; color: #1f1800; }
+  .tips h3 { font-size: 15px; margin: 14px 0 6px; color: #1f1800; }
+  .tips .sched { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; background: #fffdf3; }
+  .tips .sched th, .tips .sched td { border: 1px solid #e6cf7a; padding: 5px 8px; text-align: left; color: #3d2f00; }
+  .tips .sched thead th { background: #f7e7a6; font-weight: 700; }
+  .tips ul { margin: 4px 0 0; padding-left: 20px; }
+  .tips li { color: #3d2f00; }
+  @media (prefers-color-scheme: dark) {
+    .tips { background: #3a3110; border-color: #f0c36a; color: #f4e6b8; }
+    .tips summary, .tips h3 { color: #fff3cf; }
+    .tips .sched { background: #2c250c; }
+    .tips .sched th, .tips .sched td, .tips li { color: #f4e6b8; border-color: #6b5a22; }
+    .tips .sched thead th { background: #4a3f15; }
+  }
 </style>
 </head>
 <body>
@@ -298,6 +314,7 @@
     <h1 class="ck-title" id="ckTitle"></h1>
     <p class="small" id="ckWhen"></p>
     <p class="note" id="ckGuide"></p>
+    <div class="tips-slot"></div>
     <p class="who-line" id="ckProgressText"></p>
     <div class="bar" aria-hidden="true"><span id="ckBar" style="width:0"></span></div>
     <p class="small ck-save" id="ckSave" aria-live="polite"></p>
@@ -313,9 +330,37 @@
     <h1 class="ck-title" id="bdTitle"></h1>
     <p class="small" id="bdWhen"></p>
     <p class="note" id="bdGuide"></p>
+    <div class="tips-slot"></div>
     <div id="bdMsg" aria-live="polite"></div>
     <div id="bdList"></div>
   </div>
+
+  <!-- 입력 시 유의사항: 담임 · 비담임 점검 화면 위쪽(.tips-slot)에 똑같이 넣는다 -->
+  <template id="tipsTpl">
+    <details class="tips">
+      <summary>★ 입력 시 유의사항 — 학생 관점 표현 쓰지 않기</summary>
+      <h3>학생 관점의 서술 표현 지양</h3>
+      <table class="sched">
+        <thead><tr><th scope="col">지양 표현</th><th scope="col">대체 표현</th></tr></thead>
+        <tbody>
+          <tr><td>~을 느낌</td><td>~을 기록함. ~을 작성함.</td></tr>
+          <tr><td>~을 깨달음</td><td>~에 대해 발표함.</td></tr>
+          <tr><td>~라고 생각함</td><td>~에 대해 의견을 공유함.</td></tr>
+          <tr><td>~을 알게 됨</td><td>~을 이해하여 표현함.</td></tr>
+          <tr><td>~하기로 다짐함</td><td>~한 모습이 돋보임.</td></tr>
+          <tr><td>~에 관심을 갖게 됨</td><td>~에 대해 탐구하고 설명함.</td></tr>
+          <tr><td>~을 반성함</td><td>~을 기록함. ~을 작성함.</td></tr>
+        </tbody>
+      </table>
+      <h3>그 밖의 대체 표현</h3>
+      <ul>
+        <li>~을 기준으로 분류함.</li>
+        <li>~으로 학생들의 공감을 끌어냄.</li>
+        <li>~하여 학생들에게 좋은 반응을 얻음.</li>
+        <li>~하는 능력이 뛰어남.</li>
+      </ul>
+    </details>
+  </template>
 </main>
 
 <script>
@@ -341,6 +386,13 @@
 })();
 </script>
 <script>
+// 유의사항 상자를 두 점검 화면에 채운다
+(function () {
+  var tpl = document.getElementById('tipsTpl');
+  Array.prototype.forEach.call(document.querySelectorAll('.tips-slot'), function (slot) {
+    slot.appendChild(document.importNode(tpl.content, true));
+  });
+})();
 var ME = '';
 var openPad = null; // 지금 열려 있는 서명 칸 { close() }
 var notice = '';
