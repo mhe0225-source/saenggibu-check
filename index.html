@@ -931,6 +931,7 @@ function renderSections(box) {
       // 학급회장 문장 아래엔 임기 안내 표, «임원 명단 출력» 문장 아래엔 이 반 임원 명단(인쇄 단추)
       if (/^\[자율활동\].*회장/.test(it.text) && d.periods) card.appendChild(officerBox([], d.periods));
       if (/^\[자율활동\].*임원 명단/.test(it.text) && d.officers && d.officers.length) card.appendChild(officerBox(d.officers, null));
+      if (/스포츠클럽/.test(it.text) && d.sports) card.appendChild(sportsBox(d.sports));
     });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
@@ -994,6 +995,30 @@ function officerBox(list, per) {
   return box;
 }
 
+// 동아리 «학교스포츠클럽» 문장 아래: 이 반 학교스포츠클럽 학생(정규교육과정 외) — 입력됐는지 맞춰 보는 용도
+function sportsBox(list) {
+  var box = make('div', 'officers');
+  var tt = make('div', 'of-head');
+  tt.appendChild(make('p', 'of-title', '이 반 학교스포츠클럽 명단 (정규교육과정 외)'));
+  if (!list.length) { box.appendChild(tt); box.appendChild(make('p', 'of-hint', '이 반에는 학교스포츠클럽 학생이 없습니다.')); return box; }
+  var pb = make('button', 'ghost mini', '명단 인쇄');
+  tt.appendChild(pb); box.appendChild(tt);
+  var t = make('table', 'sched');
+  pb.onclick = function () { printOfficers(t, '학교스포츠클럽 명단'); };
+  var hr = make('tr');
+  ['번호', '이름', '클럽'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+  var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+  var tb = make('tbody');
+  list.forEach(function (o) {
+    var tr = make('tr');
+    [o.no, o.name, o.club].forEach(function (v) { tr.appendChild(make('td', '', v)); });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); box.appendChild(t);
+  box.appendChild(make('p', 'of-hint', '나이스 동아리활동에 이 학생들의 학교스포츠클럽 활동이 입력됐는지 확인하세요. (' + list.length + '줄)'));
+  return box;
+}
+
 // 임기 칸: «(날짜)» 를 보여 주고, 누르면 그대로 복사한다
 function copyCell(range) {
   var text = '(' + range + ')';
@@ -1039,9 +1064,9 @@ function fallbackCopy(text) {
 }
 
 // 이 반 임원 명단만 새 창에 띄워 인쇄한다(파일을 따로 올리지 않는다)
-function printOfficers(table) {
+function printOfficers(table, what) {
   var p = String(CK.data.task.target).split('-');
-  var title = '2026학년도 ' + p[0] + '학년 ' + p[1] + '반 임원 명단';
+  var title = '2026학년도 ' + p[0] + '학년 ' + p[1] + '반 ' + (what || '임원 명단');
   var w = window.open('', '_blank');
   if (!w) { alert('새 창이 막혀 있습니다. 브라우저에서 팝업을 허용해 주세요.'); return; }
   var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
