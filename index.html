@@ -207,6 +207,14 @@
   .copy-chip .cc-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
   .copy-chip:hover .cc-text { background: var(--accent-soft); }
   .copy-chip.done { border-color: var(--c3-fg); background: var(--c3-bg); color: var(--c3-fg); }
+  .days .days-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .days .sched { min-width: 640px; }
+  .days .days-hint { display: none; }
+  @media (max-width: 700px) { .days .days-hint { display: block; } }
+  .days .sched th.term { text-align: center; background: var(--c4-bg); color: var(--c4-fg); }
+  .days .sched td.d { white-space: nowrap; }
+  .days .sched td.p { white-space: nowrap; color: var(--sub); }
+  .days .sched td.t2, .days .sched th.term + th.term { border-left: 3px double var(--line); }
   .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
   .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
   .officers .of-head .of-title { margin: 0; }
@@ -748,6 +756,110 @@ function okWithout(id) {
   return ok;
 }
 
+// ───────────── 창체 활동일 (연수 자료 최종본 6 · 8쪽). [학기, 일자, 학년(전=전학년 / '12'=1·2학년 / '3'), 교시, 활동 내용]
+var ACT_DAYS = {
+  '자율': { title: '2026학년도 자율·자치 활동일', rows: [
+    [1, '2026.03.03.(화)', '1', '1교시', '입학식'],
+    [1, '2026.03.03.(화)', '23', '1교시', '시업식'],
+    [1, '2026.03.11.(수)', '전', '1교시', '1학기학급정부회장선출'],
+    [1, '2026.03.11.(수)', '전', '2교시', '학급회의'],
+    [1, '2026.03.11.(수)', '전', '3교시', '학교폭력예방 및 인권교육'],
+    [1, '2026.03.11.(수)', '전', '4교시', '사회정서교육(생명존중교육)'],
+    [1, '2026.03.30.(월)', '12', '1,2교시', '봉사활동소양교육'],
+    [1, '2026.03.30.(월)', '전', '3교시', '성폭력예방교육'],
+    [1, '2026.05.06.(수)', '1', '3교시', '흡연예방교육'],
+    [1, '2026.05.06.(수)', '1', '4교시', '학급회의'],
+    [1, '2026.05.06.(수)', '2', '1교시', '학급회의'],
+    [1, '2026.05.06.(수)', '2', '2교시', '흡연예방교육'],
+    [1, '2026.05.06.(수)', '3', '1교시', '장애이해교육'],
+    [1, '2026.05.06.(수)', '3', '2교시', '지능정보서비스교육'],
+    [1, '2026.05.06.(수)', '3', '3교시', '학급회의'],
+    [1, '2026.05.06.(수)', '3', '4교시', '흡연예방교육'],
+    [1, '2026.05.07.(목)', '12', '1교시', '장애이해교육'],
+    [1, '2026.05.07.(목)', '12', '2교시', '지능정보서비스교육'],
+    [1, '2026.06.04.(목)', '전', '3교시', '학교폭력예방 및 인권교육'],
+    [1, '2026.06.04.(목)', '전', '4교시', '심폐소생술교육'],
+    [1, '2026.07.20.(월)', '전', '4교시', '2학기학급정부회장선출'],
+    [1, '2026.07.21.(화)', '전', '1교시', '방학식'],
+    [2, '2026.08.18.(화)', '전', '1교시', '학급회의'],
+    [2, '2026.08.18.(화)', '전', '2교시', '약물오남용예방교육'],
+    [2, '2026.08.18.(화)', '전', '3,4교시', '학교폭력예방 및 인권교육'],
+    [2, '2026.10.06.(화)', '전', '1교시', '장애이해교육'],
+    [2, '2026.10.06.(화)', '전', '2교시', '아동학대 및 가정폭력 예방교육'],
+    [2, '2026.10.06.(화)', '전', '3교시', '성매매예방교육'],
+    [2, '2026.10.06.(화)', '전', '4교시', '지능정보서비스교육'],
+    [2, '2026.12.31.(목)', '전', '1,2교시', '전교회장단선출'],
+    [2, '2027.01.07.(목)', '12', '1교시', '종업식'],
+    [2, '2027.01.07.(목)', '3', '1교시', '졸업식']
+  ] },
+  '동아리': { title: '2026학년도 창체 동아리 활동일', rows: [
+    [1, '2026.03.11.(수)', '전', '5,6교시', '동아리활동 조직 및 배정'],
+    [1, '2026.03.30.(월)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [1, '2026.05.06.(수)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [1, '2026.06.04.(목)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [1, '2026.07.20.(월)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [2, '2026.08.31.(월)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [2, '2026.09.18.(금)', '전', '1-5교시', '축제 한마당'],
+    [2, '2026.10.06.(화)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [2, '2026.11.18.(수)', '전', '1,2,3교시', '부서별 동아리활동'],
+    [2, '2026.12.31.(목)', '전', '3,4,5교시', '부서별 동아리활동']
+  ] },
+  '진로': { title: '2026학년도 창체 진로활동일', rows: [
+    [1, '2026.03.30.(월)', '전', '4교시', '표준화 검사'],
+    [1, '2026.05.06.(수)', '1', '1,2교시', '표준화검사교육'],
+    [1, '2026.05.06.(수)', '2', '3,4교시', '표준화검사교육'],
+    [1, '2026.05.07.(목)', '3', '1,2교시', '표준화검사교육'],
+    [1, '2026.06.04.(목)', '전', '1,2교시', '진로교육'],
+    [2, '2026.09.11.(금)', '전', '1-6교시', '진로 찾기의 날']
+  ] }
+};
+
+function gradeOfTarget(key) { var g = parseInt(String(key).split('-')[0], 10); return g >= 1 && g <= 3 ? g : 0; }
+
+function actFits(code, grade) {
+  if (code === '전' || !grade) return true;
+  return code.indexOf(String(grade)) >= 0;   // '12' = 1·2학년, '23' = 2·3학년
+}
+
+// 활동일 표: [1학기 일시 | 교시 | 활동 내용 | 2학기 일시 | 교시 | 활동 내용]. grade 가 있으면 그 학년 것만.
+function dayTable(kind, grade) {
+  var def = ACT_DAYS[kind];
+  var box = make('div', 'officers days');
+  box.appendChild(make('p', 'of-title', def.title + (grade ? ' (' + grade + '학년)' : '') + ' — 특기사항 작성 시 참고'));
+  var terms = [1, 2].map(function (t) { return def.rows.filter(function (r) { return r[0] === t && actFits(r[2], grade); }); });
+  var wrap = make('div', 'days-wrap');
+  var t = make('table', 'sched');
+  var thead = make('thead');
+  var h1 = make('tr');
+  ['1학기', '2학기'].forEach(function (s) { var th = make('th', 'term', s); th.colSpan = 3; th.scope = 'colgroup'; h1.appendChild(th); });
+  var h2 = make('tr');
+  for (var k = 0; k < 2; k++) ['일시', '교시', '활동 내용'].forEach(function (s) { var th = make('th', '', s); th.scope = 'col'; h2.appendChild(th); });
+  thead.appendChild(h1); thead.appendChild(h2); t.appendChild(thead);
+  var tb = make('tbody');
+  var n = Math.max(terms[0].length, terms[1].length);
+  for (var i = 0; i < n; i++) {
+    var tr = make('tr');
+    terms.forEach(function (list, ti) {
+      var r = list[i];
+      var sameDay = r && i > 0 && list[i - 1] && list[i - 1][1] === r[1];   // 같은 날은 날짜를 한 번만
+      var d = make('td', 'd' + (ti === 1 ? ' t2' : ''), r ? (sameDay ? '' : r[1]) : '');
+      tr.appendChild(d);
+      tr.appendChild(make('td', 'p', r ? r[3] : ''));
+      tr.appendChild(make('td', '', r ? r[4] : ''));
+    });
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+  box.appendChild(make('p', 'of-hint days-hint', '← 표를 옆으로 밀면 2학기가 보입니다'));
+  return box;
+}
+
+// 창체 문장 중 각 활동의 첫 문장(«특기사항 입력/작성 여부») 아래에 활동일 표를 붙인다
+function dayKindOf(text) {
+  var m = /^\[(자율|동아리|진로)활동\]\s*특기사항 (입력|작성) 여부/.exec(text);
+  return m ? m[1] : '';
+}
+
 // 문장 글을 넣는다. 시트에서 `글` 처럼 백틱으로 감싼 부분은 «눌러서 복사» 칩이 된다.
 function appendRich(el, text) {
   String(text).split('`').forEach(function (part, i) {
@@ -812,6 +924,8 @@ function renderSections(box) {
     if (sec.print) card.appendChild(printHow(sec.print));
     sec.items.forEach(function (it) {
       card.appendChild(sentenceRow(it, sec));
+      var dk = dayKindOf(it.text);
+      if (dk) card.appendChild(dayTable(dk, gradeOfTarget(d.task.target)));
       // 학급회장 문장 아래엔 임기 안내 표, «임원 명단 출력» 문장 아래엔 이 반 임원 명단(인쇄 단추)
       if (/^\[자율활동\].*회장/.test(it.text) && d.periods) card.appendChild(officerBox([], d.periods));
       if (/^\[자율활동\].*임원 명단/.test(it.text) && d.officers && d.officers.length) card.appendChild(officerBox(d.officers, null));
@@ -1269,6 +1383,8 @@ function checklistBox(signId, check, enabled, onState, opts) {
       row.appendChild(cb);
       row.appendChild(appendRich(make('span', 'txt'), it.text.replace(/ \/ /g, '\n')));
       el.appendChild(row);
+      // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
+      if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
     });
   });
   el.appendChild(msg);
