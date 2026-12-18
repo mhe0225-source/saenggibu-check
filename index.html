@@ -202,9 +202,9 @@
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .officers .sched td { color: var(--ink); }
   .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
-  .officers .copy-chip { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .officers .copy-chip:hover { border-color: var(--accent); }
-  .officers .copy-chip.done { background: var(--c3-bg); color: var(--c3-fg); border-color: var(--c3-fg); }
+  .copy-chip { font: inherit; font-size: 13px; padding: 2px 10px; margin: 0 2px; vertical-align: baseline; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .copy-chip:hover { border-color: var(--accent); }
+  .copy-chip.done { background: var(--c3-bg); color: var(--c3-fg); border-color: var(--c3-fg); }
   .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
   .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
   .officers .of-head .of-title { margin: 0; }
@@ -746,6 +746,16 @@ function okWithout(id) {
   return ok;
 }
 
+// 문장 글을 넣는다. 시트에서 `글` 처럼 백틱으로 감싼 부분은 «눌러서 복사» 칩이 된다.
+function appendRich(el, text) {
+  String(text).split('`').forEach(function (part, i) {
+    if (!part) return;
+    if (i % 2 === 1) el.appendChild(copyChip(part, part));
+    else el.appendChild(document.createTextNode(part));
+  });
+  return el;
+}
+
 function sentenceRow(it, sec) {
   var text = it.text.replace(/ \/ /g, '\n');
   if (it.owner !== '담임') {
@@ -756,10 +766,10 @@ function sentenceRow(it, sec) {
     if (must) {
       // 첫 줄은 굵게, 나머지는 그 아래에
       var lines = text.split('\n');
-      tx.appendChild(make('b', '', lines[0]));
-      if (lines.length > 1) tx.appendChild(document.createTextNode(lines.slice(1).join('\n')));
+      tx.appendChild(appendRich(make('b'), lines[0]));
+      if (lines.length > 1) appendRich(tx, '\n' + lines.slice(1).join('\n'));
     } else {
-      tx.textContent = text;
+      appendRich(tx, text);
     }
     off.appendChild(tx);
     return off;
@@ -775,7 +785,7 @@ function sentenceRow(it, sec) {
     setChecked(it.id, cb.checked);
   };
   row.appendChild(cb);
-  row.appendChild(make('span', 'txt', text));
+  row.appendChild(appendRich(make('span', 'txt'), text));
   return row;
 }
 
@@ -870,20 +880,26 @@ function officerBox(list, per) {
 function copyCell(range) {
   var text = '(' + range + ')';
   var td = make('td');
-  var b = make('button', 'copy-chip', text);
+  td.appendChild(copyChip(text, text));
+  return td;
+}
+
+// 누르면 text 를 복사하는 작은 단추. 체크 칸(label) 안에 있어도 체크가 바뀌지 않게 기본 동작을 막는다.
+function copyChip(label, text) {
+  var b = make('button', 'copy-chip', label);
   b.type = 'button';
   b.title = '눌러서 복사';
-  b.onclick = function () {
+  b.onclick = function (e) {
+    e.preventDefault(); e.stopPropagation();
     var done = function () {
       b.textContent = '복사됨 ✓'; b.classList.add('done');
-      setTimeout(function () { b.textContent = text; b.classList.remove('done'); }, 1200);
+      setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 1200);
     };
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
     } else { fallbackCopy(text); done(); }
   };
-  td.appendChild(b);
-  return td;
+  return b;
 }
 function fallbackCopy(text) {
   var ta = document.createElement('textarea');
@@ -1238,7 +1254,7 @@ function checklistBox(signId, check, enabled, onState, opts) {
         clearTimeout(st.timer); st.timer = setTimeout(flush, 500);
       };
       row.appendChild(cb);
-      row.appendChild(make('span', 'txt', it.text.replace(/ \/ /g, '\n')));
+      row.appendChild(appendRich(make('span', 'txt'), it.text.replace(/ \/ /g, '\n')));
       el.appendChild(row);
     });
   });
