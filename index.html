@@ -218,6 +218,8 @@
   .days .sched td.d { white-space: nowrap; }
   .days .sched td.p { white-space: nowrap; color: var(--sub); }
   .days .sched td.note { color: var(--c4-fg); font-size: 12px; font-weight: 700; }
+  .days .sched.topic { min-width: 0; }
+  .days .sched td.moved { color: var(--c4-fg); font-weight: 700; }
   .days .sched td.t2, .days .sched th.term + th.term { border-left: 3px double var(--line); }
   .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
   .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
@@ -877,6 +879,38 @@ function dayTable(kind, grade) {
 }
 
 // 창체 문장 중 각 활동의 첫 문장(«특기사항 입력/작성 여부») 아래에 활동일 표를 붙인다
+// 자유학기 주제선택 2기 수업일(필요자료 «주제선택 2기 이수시간 등록» 안내문). [화, 목, 비고]
+var TOPIC_DAYS = [
+  ['10월 27일', '11월 05일', '2기 시작'],
+  ['11월 03일', '11월 12일', ''],
+  ['11월 10일', '11월 17일 (화)', ''],
+  ['11월 24일', '11월 26일', ''],
+  ['12월 01일', '12월 03일', ''],
+  ['12월 08일', '12월 10일', ''],
+  ['12월 22일', '12월 17일', ''],
+  ['12월 29일', '12월 24일', ''],
+  ['1월 5일', '', '2기 끝']
+];
+function topicTable() {
+  var box = make('div', 'officers days');
+  box.appendChild(make('p', 'of-title', '주제선택 2기 수업일 (2026.10.27.(화) ~ 1.5.(화))'));
+  var t = make('table', 'sched topic');
+  var hr = make('tr');
+  ['화요일반 (18시간)', '목요일반 (16시간)', '비고'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+  var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+  var tb = make('tbody');
+  TOPIC_DAYS.forEach(function (r) {
+    var tr = make('tr');
+    tr.appendChild(make('td', 'd', r[0]));
+    tr.appendChild(make('td', 'd' + (/\(화\)/.test(r[1]) ? ' moved' : ''), r[1]));
+    tr.appendChild(make('td', 'p', r[2]));
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); box.appendChild(t);
+  box.appendChild(make('p', 'of-hint', '목요일반 11월 17일은 화요일 수업입니다. 1월 5일(화)은 강사가 출근하지 않아 직강 · 코티칭 선생님이 만족도 조사를 진행합니다.'));
+  return box;
+}
+
 function dayKindOf(text) {
   var m = /^\[(자율|동아리|진로)활동\]\s*특기사항 (입력|작성) 여부/.exec(text);
   return m ? m[1] : '';
@@ -1434,6 +1468,8 @@ function checklistBox(signId, check, enabled, onState, opts) {
       el.appendChild(row);
       // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
       if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
+      // 자유학기 이수시간 문장 아래에 주제선택 수업일
+      if (/^자유학기 이수시간/.test(it.text)) el.appendChild(topicTable());
     });
   });
   el.appendChild(msg);
