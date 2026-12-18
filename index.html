@@ -219,6 +219,7 @@
   .days .sched td.p { white-space: nowrap; color: var(--sub); }
   .days .sched td.note { color: var(--c4-fg); font-size: 12px; font-weight: 700; }
   .days .sched.topic { min-width: 0; }
+  .days .topic-term { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--c4-fg); }
   .days .sched td.moved { color: var(--c4-fg); font-weight: 700; }
   .days .sched td.t2, .days .sched th.term + th.term { border-left: 3px double var(--line); }
   .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
@@ -879,35 +880,38 @@ function dayTable(kind, grade) {
 }
 
 // 창체 문장 중 각 활동의 첫 문장(«특기사항 입력/작성 여부») 아래에 활동일 표를 붙인다
-// 자유학기 주제선택 2기 수업일(필요자료 «주제선택 2기 이수시간 등록» 안내문). [화, 목, 비고]
-var TOPIC_DAYS = [
-  ['10월 27일', '11월 05일', '2기 시작'],
-  ['11월 03일', '11월 12일', ''],
-  ['11월 10일', '11월 17일 (화)', ''],
-  ['11월 24일', '11월 26일', ''],
-  ['12월 01일', '12월 03일', ''],
-  ['12월 08일', '12월 10일', ''],
-  ['12월 22일', '12월 17일', ''],
-  ['12월 29일', '12월 24일', ''],
-  ['1월 5일', '', '2기 끝']
+// 자유학기 주제선택 수업일(«2026 1학년 자유학기 주제선택 운영 정리», «주제선택 2기 이수시간 등록» 안내문)
+// 화 · 목 3~4교시(1회 2시간). 1~5반은 화 A · 목 B, 6~10반은 화 B · 목 A 묶음.
+var TOPIC_TERMS = [
+  { name: '1기', range: '8/18 ~ 10/22',
+    tue: ['8/25', '9/1', '9/8', '9/15', '9/22', '9/29', '10/13', '10/20'], tueH: '8회 16시간',
+    thu: ['8/20', '8/27', '9/3', '9/10', '9/17', '10/1', '10/8', '10/15', '10/22'], thuH: '9회 18시간',
+    off: '수업 없음: 화 8/18(개학 · 창체의 날) · 10/6(창체의 날), 목 9/24(추석 연휴)' },
+  { name: '2기', range: '10/27 ~ 1/5',
+    tue: ['10/27', '11/3', '11/10', '11/24', '12/1', '12/8', '12/22', '12/29', '1/5'], tueH: '9회 18시간',
+    thu: ['11/5', '11/12', '11/17(화)', '11/26', '12/3', '12/10', '12/17', '12/24'], thuH: '8회 16시간',
+    off: '11/17(화)은 목요일 시간표로 운영해 목요일반 수업입니다. 수업 없음: 화 12/15(기말고사), 목 10/29(기말고사) · 11/19(수능 재량휴업일) · 12/31(전교회장 선거 · 동아리). 1/5(화)는 강사가 출근하지 않아 직강 · 코티칭 선생님이 만족도 조사를 진행합니다.' }
 ];
 function topicTable() {
   var box = make('div', 'officers days');
-  box.appendChild(make('p', 'of-title', '주제선택 2기 수업일 (2026.10.27.(화) ~ 1.5.(화))'));
-  var t = make('table', 'sched topic');
-  var hr = make('tr');
-  ['화요일반 (18시간)', '목요일반 (16시간)', '비고'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
-  var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
-  var tb = make('tbody');
-  TOPIC_DAYS.forEach(function (r) {
-    var tr = make('tr');
-    tr.appendChild(make('td', 'd', r[0]));
-    tr.appendChild(make('td', 'd' + (/\(화\)/.test(r[1]) ? ' moved' : ''), r[1]));
-    tr.appendChild(make('td', 'p', r[2]));
-    tb.appendChild(tr);
+  box.appendChild(make('p', 'of-title', '주제선택 수업일 (화 · 목 3~4교시, 학기 합계 화 34시간 + 목 34시간 = 68시간)'));
+  TOPIC_TERMS.forEach(function (tm) {
+    box.appendChild(make('p', 'topic-term', tm.name + ' (' + tm.range + ')'));
+    var t = make('table', 'sched topic');
+    var hr = make('tr');
+    ['화요일반 (' + tm.tueH + ')', '목요일반 (' + tm.thuH + ')'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+    var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+    var tb = make('tbody');
+    for (var i = 0; i < Math.max(tm.tue.length, tm.thu.length); i++) {
+      var tr = make('tr');
+      tr.appendChild(make('td', 'd', tm.tue[i] || ''));
+      var th2 = tm.thu[i] || '';
+      tr.appendChild(make('td', 'd' + (/\(화\)/.test(th2) ? ' moved' : ''), th2));
+      tb.appendChild(tr);
+    }
+    t.appendChild(tb); box.appendChild(t);
+    box.appendChild(make('p', 'of-hint', tm.off));
   });
-  t.appendChild(tb); box.appendChild(t);
-  box.appendChild(make('p', 'of-hint', '목요일반 11월 17일은 화요일 수업입니다. 1월 5일(화)은 강사가 출근하지 않아 직강 · 코티칭 선생님이 만족도 조사를 진행합니다.'));
   return box;
 }
 
