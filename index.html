@@ -197,6 +197,8 @@
   .officers .sched th, .officers .sched td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .officers .sched td { color: var(--ink); }
+  .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .officers .sched + .of-title { margin-top: 12px; }
   @media (max-width: 700px) { .officers { margin-left: 0; } }
   .guide ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
 
@@ -734,7 +736,7 @@ function renderSections(box) {
     if (sec.print) card.appendChild(printHow(sec.print));
     sec.items.forEach(function (it) {
       card.appendChild(sentenceRow(it, sec));
-      if (/^\[자율활동\]/.test(it.text) && d.officers && d.officers.length) card.appendChild(officerBox(d.officers));
+      if (/^\[자율활동\]/.test(it.text) && (d.periods || (d.officers && d.officers.length))) card.appendChild(officerBox(d.officers || [], d.periods));
     });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
@@ -755,8 +757,29 @@ function printHow(p) {
 }
 
 // 자율활동 문장 아래: 이 반 임원(1학기 · 2학기 학급 회장 · 부회장, 학생회) — 특기사항에 들어갔는지 맞춰 보는 용도
-function officerBox(list) {
+function officerBox(list, per) {
   var box = make('div', 'officers');
+  if (per) {
+    // 임기 안내: 구분 | 1학기 | 2학기 (학생회는 1년이라 두 칸을 합친다)
+    box.appendChild(make('p', 'of-title', '임기 안내'));
+    var pt = make('table', 'sched');
+    var ph = make('tr');
+    ['구분', '1학기', '2학기'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; ph.appendChild(th); });
+    var pth = make('thead'); pth.appendChild(ph); pt.appendChild(pth);
+    var ptb = make('tbody');
+    var r1 = make('tr');
+    var h1 = make('th', '', '학급 회장 · 부회장'); h1.scope = 'row'; r1.appendChild(h1);
+    r1.appendChild(make('td', '', per.term1)); r1.appendChild(make('td', '', per.term2));
+    ptb.appendChild(r1);
+    if (per.council) {
+      var r2 = make('tr');
+      var h2 = make('th', '', '학생회'); h2.scope = 'row'; r2.appendChild(h2);
+      var c2 = make('td', '', per.council); c2.colSpan = 2; r2.appendChild(c2);
+      ptb.appendChild(r2);
+    }
+    pt.appendChild(ptb); box.appendChild(pt);
+  }
+  if (!list.length) return box;
   box.appendChild(make('p', 'of-title', '이 반 임원 명단 (특기사항 입력 확인용)'));
   var t = make('table', 'sched');
   var hr = make('tr');
