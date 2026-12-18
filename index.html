@@ -143,6 +143,15 @@
   .sent .txt { flex: 1; white-space: pre-line; }
   .sent.off { cursor: default; color: var(--sub); }
   .sent .tag { flex: none; margin-top: 2px; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 12px; font-weight: 700; }
+  /* 나이스 점검(창체 특기사항 대원칙): 노란 바탕 + 굵은 첫 줄로 눈에 띄게 */
+  .sent.off.must { margin: 8px 0; padding: 12px 14px; border: 2px solid #e0a800; border-left-width: 8px; border-radius: 12px; background: #fff6cc; color: #3d2f00; }
+  .sent.off.must .tag { background: #e0a800; color: #fff; }
+  .sent.off.must .txt b { display: block; font-weight: 800; color: #1f1800; }
+  @media (prefers-color-scheme: dark) {
+    .sent.off.must { background: #3a3110; border-color: #f0c36a; color: #f4e6b8; }
+    .sent.off.must .tag { background: #f0c36a; color: #1c1812; }
+    .sent.off.must .txt b { color: #fff3cf; }
+  }
   .ck-sec .card-head .chip { margin-left: auto; }
   .err-box { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
   .err-item { margin: 8px 0; padding: 12px 14px; border-radius: 14px; background: var(--soft); color: var(--ink); }
@@ -696,9 +705,19 @@ function okWithout(id) {
 function sentenceRow(it, sec) {
   var text = it.text.replace(/ \/ /g, '\n');
   if (it.owner !== '담임') {
-    var off = make('div', 'sent off');
-    off.appendChild(make('span', 'tag', it.owner === '비담임' ? '비담임 점검' : '나이스 점검'));
-    off.appendChild(make('span', 'txt', text));
+    var must = it.owner === '나이스 점검';
+    var off = make('div', 'sent off' + (must ? ' must' : ''));
+    off.appendChild(make('span', 'tag', it.owner === '비담임' ? '비담임 점검' : '★ 나이스 점검'));
+    var tx = make('span', 'txt');
+    if (must) {
+      // 첫 줄은 굵게, 나머지는 그 아래에
+      var lines = text.split('\n');
+      tx.appendChild(make('b', '', lines[0]));
+      if (lines.length > 1) tx.appendChild(document.createTextNode(lines.slice(1).join('\n')));
+    } else {
+      tx.textContent = text;
+    }
+    off.appendChild(tx);
     return off;
   }
   var row = make('label', 'sent');
