@@ -219,6 +219,14 @@
   .days .sched td.p { white-space: nowrap; color: var(--sub); }
   .days .sched td.note { color: var(--c4-fg); font-size: 12px; font-weight: 700; }
   .days .sched.topic { min-width: 0; }
+  .cb-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+  .cb-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; cursor: pointer; }
+  .cb-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .cb-grid { list-style: decimal; margin: 0; padding-left: 26px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 16px; font-size: 13px; color: var(--ink); }
+  .cb-grid li { white-space: nowrap; }
+  .cb-grid li.moved { color: var(--c4-fg); font-weight: 700; }
+  .cb-grid li.off { color: var(--sub); text-decoration: line-through; }
+  @media (max-width: 700px) { .cb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .days .topic-term { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--c4-fg); }
   .days .sched td.moved { color: var(--c4-fg); font-weight: 700; }
   .days .sched td.t2, .days .sched th.term + th.term { border-left: 3px double var(--line); }
@@ -915,6 +923,46 @@ function topicTable() {
   return box;
 }
 
+// 자유학기 진로탐색 B(코티칭) 반별 수업일(필요자료 «진로탐색 B 코티칭 이수시간» 표). 1회 1시간.
+var CAREER_B = {
+  mon: ['8/24 (월)', '8/31 (월)', '9/7 (월)', '9/14 (월)', '9/21 (월)', '9/28 (월)', '10/12 (월)', '10/19 (월)', '10/26 (월)', '11/2 (월)', '11/9 (월)', '11/16 (월)', '11/30 (월)', '12/7 (월)', '12/21 (월)', '1/4 (월)'],
+  fri: ['8/21 (금)', '8/28 (금)', '9/4 (금)', '9/9 (수)', '9/23 (수)', '10/2 (금)', '10/16 (금)', '10/23 (금)', '11/6 (금)', '11/13 (금)', '11/23 (월)', '11/27 (금)', '12/4 (금)', '12/11 (금)', '12/18 (금)', '12/28 (월)'],
+  // 반: [요일 묶음, 교시, 빠진 날]
+  cls: { 1: ['mon', '월 1교시'], 2: ['fri', '금 2교시'], 3: ['fri', '금 1교시'], 4: ['mon', '월 4교시'], 5: ['mon', '월 2교시'],
+         6: ['mon', '월 3교시'], 7: ['mon', '월 5교시', '8/31 (월)'], 8: ['fri', '금 4교시'], 9: ['fri', '금 3교시'], 10: ['fri', '금 5교시'] }
+};
+function careerBTable() {
+  var box = make('div', 'officers days');
+  box.appendChild(make('p', 'of-title', '진로탐색 B (코티칭) 반별 수업일 — 1회 1시간'));
+  var bar = make('div', 'cb-bar');
+  var out = make('div');
+  var btns = [];
+  function show(n) {
+    var c = CAREER_B.cls[n], list = CAREER_B[c[0]], skip = c[2] || '';
+    btns.forEach(function (b, i) { b.classList.toggle('on', i + 1 === n); b.setAttribute('aria-pressed', i + 1 === n ? 'true' : 'false'); });
+    out.innerHTML = '';
+    var cnt = list.filter(function (d) { return d !== skip; }).length;
+    out.appendChild(make('p', 'topic-term', '1-' + n + ' · ' + c[1] + ' · ' + cnt + '시간'));
+    var grid = make('ol', 'cb-grid');
+    list.forEach(function (d) {
+      var off = d === skip, moved = !off && d.slice(-2, -1) !== c[1].charAt(0);
+      grid.appendChild(make('li', off ? 'off' : moved ? 'moved' : '', off ? d + ' 수업 없음' : d));
+    });
+    out.appendChild(grid);
+  }
+  for (var n = 1; n <= 10; n++) {
+    (function (n) {
+      var b = make('button', 'cb-btn', '1-' + n); b.type = 'button';
+      b.onclick = function (e) { e.preventDefault(); show(n); };
+      btns.push(b); bar.appendChild(b);
+    })(n);
+  }
+  box.appendChild(bar); box.appendChild(out);
+  box.appendChild(make('p', 'of-hint', '반을 누르면 그 반 수업일이 나옵니다. 색칠된 날은 요일이 바뀐 날(시간표 변경)입니다. 1-7반은 8/31 수업이 없어 15시간입니다.'));
+  show(1);
+  return box;
+}
+
 function dayKindOf(text) {
   var m = /^\[(자율|동아리|진로)활동\]\s*특기사항 (입력|작성) 여부/.exec(text);
   return m ? m[1] : '';
@@ -1473,7 +1521,7 @@ function checklistBox(signId, check, enabled, onState, opts) {
       // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
       if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
       // 자유학기 이수시간 문장 아래에 주제선택 수업일
-      if (/^자유학기 이수시간/.test(it.text)) el.appendChild(topicTable());
+      if (/^자유학기 이수시간/.test(it.text)) { el.appendChild(topicTable()); el.appendChild(careerBTable()); }
     });
   });
   el.appendChild(msg);
