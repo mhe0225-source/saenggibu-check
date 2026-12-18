@@ -23,6 +23,7 @@
     --c6-bg: #d9f0ee; --c6-fg: #17706a;
     /* 할 일 구분: 제출(초록) · 점검(파랑) — 목록에서 한눈에 갈리도록 진하게 */
     --p-submit: #0f7a3d; --p-submit-bg: #e2f6e9; --p-check: #1d4ed8; --p-check-bg: #e4ecff;
+    --p-own: #7c3aed; --p-own-bg: #f1eafe;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -36,6 +37,7 @@
       --c5-bg: #34294f; --c5-fg: #c0aaff;
       --c6-bg: #1b3a38; --c6-fg: #7fd9d1;
       --p-submit: #4ade80; --p-submit-bg: #17321f; --p-check: #7aa2ff; --p-check-bg: #1c2a52;
+      --p-own: #c4a5ff; --p-own-bg: #2c2148;
     }
   }
   * { box-sizing: border-box; }
@@ -75,6 +77,9 @@
   .card.phase-check { background: var(--p-check-bg); border: 2px solid var(--p-check); border-left-width: 12px; }
   .phase-pill { padding: 3px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: #fff; background: var(--p-check); }
   .phase-submit .phase-pill { background: var(--p-submit); }
+  /* 우리 반(입력 · 최종 수정)은 보라로 따로 */
+  .card.phase-own { background: var(--p-own-bg); border: 2px solid var(--p-own); border-left-width: 12px; }
+  .phase-own .phase-pill { background: var(--p-own); }
   .kind-tag { padding: 2px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--card); color: var(--ink); border: 1px solid var(--p-submit); }
   @media (prefers-color-scheme: dark) { .phase-pill { color: #10131c; } }
   .chip { margin-left: auto; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--c3-bg); color: var(--c3-fg); }
@@ -439,9 +444,10 @@ function render(data) {
 }
 
 function card(todo) {
-  // 제출은 초록, 점검(입력 · 앞반 · 뒷반 · 최종 · A · B · 수정 확인)은 파랑으로 갈라 눈에 띄게 한다
+  // 제출은 초록, 우리 반(입력 · 최종 수정)은 보라, 나머지 점검(앞반 · 뒷반 · A · B · 수정 확인)은 파랑
   var isSubmit = todo.stage === '제출';
-  var c = make('section', 'card todo ' + (isSubmit ? 'phase-submit' : 'phase-check'));
+  var isOwn = todo.stage === '입력-담임' || todo.stage === '3차-담임';
+  var c = make('section', 'card todo ' + (isSubmit ? 'phase-submit' : isOwn ? 'phase-own' : 'phase-check'));
   var head = make('div', 'card-head');
   head.appendChild(make('span', 'phase-pill', isSubmit ? '제출' : '점검'));
   if (isSubmit && todo.subjectKind) head.appendChild(make('span', 'kind-tag', todo.subjectKind === '교과' ? '과세특' : todo.subjectKind));
