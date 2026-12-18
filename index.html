@@ -214,6 +214,7 @@
   .days .sched th.term { text-align: center; background: var(--c4-bg); color: var(--c4-fg); }
   .days .sched td.d { white-space: nowrap; }
   .days .sched td.p { white-space: nowrap; color: var(--sub); }
+  .days .sched td.note { color: var(--c4-fg); font-size: 12px; font-weight: 700; }
   .days .sched td.t2, .days .sched th.term + th.term { border-left: 3px double var(--line); }
   .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
   .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
@@ -765,6 +766,7 @@ var ACT_DAYS = {
     [1, '2026.03.11.(수)', '전', '3교시', '학교폭력예방 및 인권교육'],
     [1, '2026.03.11.(수)', '전', '4교시', '사회정서교육(생명존중교육)'],
     [1, '2026.03.30.(월)', '12', '1,2교시', '봉사활동소양교육'],
+    [1, '2026.03.30.(월)', '3', '1,2교시', '※ 봉사활동 소양교육은 3학년은 봉사활동 실적으로 입력 (자율 X)', 'note'],
     [1, '2026.03.30.(월)', '전', '3교시', '성폭력예방교육'],
     [1, '2026.05.06.(수)', '1', '3교시', '흡연예방교육'],
     [1, '2026.05.06.(수)', '1', '4교시', '학급회의'],
@@ -844,7 +846,7 @@ function dayTable(kind, grade) {
       var d = make('td', 'd' + (ti === 1 ? ' t2' : ''), r ? (sameDay ? '' : r[1]) : '');
       tr.appendChild(d);
       tr.appendChild(make('td', 'p', r ? r[3] : ''));
-      tr.appendChild(make('td', '', r ? r[4] : ''));
+      tr.appendChild(make('td', r && r[5] === 'note' ? 'note' : '', r ? r[4] : ''));   // note: 안내 줄(활동 아님)
     });
     tb.appendChild(tr);
   }
