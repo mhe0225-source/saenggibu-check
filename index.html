@@ -143,15 +143,10 @@
   .sent .txt { flex: 1; white-space: pre-line; }
   .sent.off { cursor: default; color: var(--sub); }
   .sent .tag { flex: none; margin-top: 2px; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 12px; font-weight: 700; }
-  /* 나이스 점검(창체 특기사항 대원칙): 노란 바탕 + 굵은 첫 줄로 눈에 띄게 */
-  .sent.off.must { margin: 8px 0; padding: 12px 14px; border: 2px solid #e0a800; border-left-width: 8px; border-radius: 12px; background: #fff6cc; color: #3d2f00; }
-  .sent.off.must .tag { background: #e0a800; color: #fff; }
-  .sent.off.must .txt b { display: block; font-weight: 800; color: #1f1800; }
-  @media (prefers-color-scheme: dark) {
-    .sent.off.must { background: #3a3110; border-color: #f0c36a; color: #f4e6b8; }
-    .sent.off.must .tag { background: #f0c36a; color: #1c1812; }
-    .sent.off.must .txt b { color: #fff3cf; }
-  }
+  /* 나이스 점검(창체 특기사항 대원칙): 앱 색(주황 계열 c4)에 맞춘 차분한 강조 + 굵은 첫 줄 */
+  .sent.off.must { margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-left: 6px solid var(--c4-fg); border-radius: 12px; background: var(--c4-bg); color: var(--ink); }
+  .sent.off.must .tag { background: var(--card); color: var(--c4-fg); border: 1px solid var(--c4-fg); }
+  .sent.off.must .txt b { display: block; font-weight: 800; color: var(--ink); }
   .ck-sec .card-head .chip { margin-left: auto; }
   .err-box { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
   .err-item { margin: 8px 0; padding: 12px 14px; border-radius: 14px; background: var(--soft); color: var(--ink); }
@@ -222,22 +217,15 @@
   .qr svg { display: block; width: 128px; height: 128px; }
   .qr figcaption { font-size: 12px; line-height: 1.4; color: #4a4238; margin-top: 4px; }
   @media (max-width: 700px), (pointer: coarse) { .qr { display: none; } }
-  /* 입력 시 유의사항 (펼쳐 보는 노란 상자) */
-  .tips { margin: 12px 0; padding: 12px 16px; border: 2px solid #e0a800; border-radius: 14px; background: #fff6cc; color: #3d2f00; }
-  .tips summary { cursor: pointer; font-weight: 800; color: #1f1800; }
-  .tips h3 { font-size: 15px; margin: 14px 0 6px; color: #1f1800; }
-  .tips .sched { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; background: #fffdf3; }
-  .tips .sched th, .tips .sched td { border: 1px solid #e6cf7a; padding: 5px 8px; text-align: left; color: #3d2f00; }
-  .tips .sched thead th { background: #f7e7a6; font-weight: 700; }
+  /* 입력 시 유의사항 (펼쳐 보는 상자, 앱 색에 맞춤) */
+  .tips { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--line); border-left: 6px solid var(--c4-fg); border-radius: 14px; background: var(--c4-bg); color: var(--ink); }
+  .tips summary { cursor: pointer; font-weight: 800; color: var(--ink); }
+  .tips h3 { font-size: 15px; margin: 14px 0 6px; color: var(--ink); }
+  .tips .sched { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; background: var(--card); }
+  .tips .sched th, .tips .sched td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; color: var(--ink); }
+  .tips .sched thead th { background: var(--soft); font-weight: 700; }
   .tips ul { margin: 4px 0 0; padding-left: 20px; }
-  .tips li { color: #3d2f00; }
-  @media (prefers-color-scheme: dark) {
-    .tips { background: #3a3110; border-color: #f0c36a; color: #f4e6b8; }
-    .tips summary, .tips h3 { color: #fff3cf; }
-    .tips .sched { background: #2c250c; }
-    .tips .sched th, .tips .sched td, .tips li { color: #f4e6b8; border-color: #6b5a22; }
-    .tips .sched thead th { background: #4a3f15; }
-  }
+  .tips li { color: var(--ink); }
 </style>
 </head>
 <body>
