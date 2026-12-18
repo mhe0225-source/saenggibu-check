@@ -165,9 +165,15 @@
   .bd-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--warn); font-size: 14px; font-weight: 700; }
 
   /* 점검 화면 대항목 위의 나이스 출력 방법 */
-  .print-how { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; color: var(--ink); line-height: 1.55; }
-  .print-how b { margin-right: 4px; }
-  .print-how .how { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 13px; }
+  .print-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 2px 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 13px; line-height: 1.5; }
+  .ph-label { flex: none; padding: 2px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+  .ph-path { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; color: var(--sub); }
+  .ph-path li + li::before { content: '›'; margin: 0 7px; color: var(--sub); opacity: .55; font-weight: 700; }
+  .ph-path li:nth-last-child(2) { color: var(--ink); font-weight: 700; }   /* 뽑을 항목 이름 */
+  .ph-opts { display: flex; gap: 6px; margin-left: auto; }
+  .ph-opt { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .ph-opt.no { background: var(--soft); color: var(--sub); }
+  .ph-opt.yes { background: var(--c3-bg); color: var(--c3-fg); }
 
   /* 이름 칸 아래 접어 둔 짧은 안내(일정 · 꼭 알아 둘 것) */
   #login { max-width: none; }   /* 이름 칸 카드도 다음 화면 카드들과 같은 가로 폭 */
@@ -712,17 +718,24 @@ function renderSections(box) {
     var hc = make('span', 'chip empty'); head.appendChild(hc);
     if (CK.chips[sec.no]) CK.chips[sec.no].head = hc;
     card.appendChild(head);
-    if (sec.print) {
-      var pr = make('p', 'print-how');
-      pr.appendChild(make('b', '', '출력 방법 '));
-      pr.appendChild(document.createTextNode(sec.print.path));
-      pr.appendChild(make('span', 'how', sec.print.how));
-      card.appendChild(pr);
-    }
+    if (sec.print) card.appendChild(printHow(sec.print));
     sec.items.forEach(function (it) { card.appendChild(sentenceRow(it, sec)); });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
   });
+}
+
+// 대항목 위 «출력» 줄: 나이스 메뉴 순서 › … › 출력  +  단면인쇄 · 모아찍기 O/X
+function printHow(p) {
+  var box = make('div', 'print-how');
+  box.appendChild(make('span', 'ph-label', '출력'));
+  var path = make('ol', 'ph-path');
+  p.steps.forEach(function (s) { path.appendChild(make('li', '', s)); });
+  box.appendChild(path);
+  var opts = make('div', 'ph-opts');
+  p.opts.forEach(function (o) { opts.appendChild(make('span', 'ph-opt ' + (o.on ? 'yes' : 'no'), o.label + ' ' + (o.on ? 'O' : 'X'))); });
+  box.appendChild(opts);
+  return box;
 }
 
 // 앞반 · 뒷반: 항목마다 «오류 적기»
