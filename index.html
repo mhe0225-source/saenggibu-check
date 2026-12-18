@@ -736,7 +736,7 @@ function renderSections(box) {
     if (sec.print) card.appendChild(printHow(sec.print));
     sec.items.forEach(function (it) {
       card.appendChild(sentenceRow(it, sec));
-      if (/^\[자율활동\]/.test(it.text) && (d.periods || (d.officers && d.officers.length))) card.appendChild(officerBox(d.officers || [], d.periods));
+      if (/^\[자율활동\].*회장/.test(it.text) &&(d.periods || (d.officers && d.officers.length))) card.appendChild(officerBox(d.officers || [], d.periods));
     });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
