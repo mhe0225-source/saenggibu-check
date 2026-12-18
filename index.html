@@ -761,10 +761,10 @@ function errorForm(sec, holder) {
   var hak = make('input'); hak.type = 'text'; hak.inputMode = 'numeric'; hak.maxLength = 10; hak.autocomplete = 'off';
   var nm = make('input'); nm.type = 'text'; nm.maxLength = 20; nm.autocomplete = 'off';
   var ta = make('textarea'); ta.maxLength = 500; ta.rows = 3; ta.placeholder = '어떤 오류인지 적어 주세요';
-  form.appendChild(field('학번 (모르면 비워 두세요)', hak));
-  form.appendChild(field('학생 이름 (꼭 필요할 때만)', nm));
+  form.appendChild(field('학생 학번', hak));
+  form.appendChild(field('학생 이름', nm));
   form.appendChild(field('오류 내용', ta));
-  form.appendChild(make('p', 'small', '학생 학번·이름은 오류를 찾는 데 꼭 필요할 때만 적어 주세요.'));
+  form.appendChild(make('p', 'small', '학생 학번과 이름을 꼭 적어 주세요.'));
   var row = make('div', 'row');
   var save = make('button', '', '오류 저장');
   var close = make('button', 'ghost', '닫기');
@@ -1156,16 +1156,16 @@ function renderBidamBundle(box) {
   });
 }
 
-// 비담임 오류 적기: 학번 · 이름은 비워도 된다
+// 비담임 오류 적기: 학번 · 이름은 꼭 적는다
 function bidamErrorForm(s, holder) {
   var form = make('div', 'panel');
   var hak = make('input'); hak.type = 'text'; hak.inputMode = 'numeric'; hak.maxLength = 10; hak.autocomplete = 'off';
   var nm = make('input'); nm.type = 'text'; nm.maxLength = 20; nm.autocomplete = 'off';
   var ta = make('textarea'); ta.maxLength = 500; ta.rows = 3; ta.placeholder = '어떤 오류인지 적어 주세요';
-  form.appendChild(field('학번 (모르면 비워 두세요)', hak));
-  form.appendChild(field('학생 이름 (꼭 필요할 때만)', nm));
+  form.appendChild(field('학생 학번', hak));
+  form.appendChild(field('학생 이름', nm));
   form.appendChild(field('오류 내용', ta));
-  form.appendChild(make('p', 'small', '학생 학번·이름은 오류를 찾는 데 꼭 필요할 때만 적어 주세요.'));
+  form.appendChild(make('p', 'small', '학생 학번과 이름을 꼭 적어 주세요.'));
   var row = make('div', 'row');
   var save = make('button', '', '오류 저장');
   var close = make('button', 'ghost', '닫기');
