@@ -316,7 +316,6 @@
     <h1 class="ck-title" id="ckTitle"></h1>
     <p class="small" id="ckWhen"></p>
     <p class="note" id="ckGuide"></p>
-    <div class="tips-slot"></div>
     <p class="who-line" id="ckProgressText"></p>
     <div class="bar" aria-hidden="true"><span id="ckBar" style="width:0"></span></div>
     <p class="small ck-save" id="ckSave" aria-live="polite"></p>
@@ -332,12 +331,11 @@
     <h1 class="ck-title" id="bdTitle"></h1>
     <p class="small" id="bdWhen"></p>
     <p class="note" id="bdGuide"></p>
-    <div class="tips-slot"></div>
     <div id="bdMsg" aria-live="polite"></div>
     <div id="bdList"></div>
   </div>
 
-  <!-- 입력 시 유의사항: 담임 · 비담임 점검 화면 위쪽(.tips-slot)에 똑같이 넣는다 -->
+  <!-- 입력 시 유의사항: tipsBox() 로 특기사항 대항목 · 제출 · A · B 점검 체크리스트마다 넣는다 -->
   <template id="tipsTpl">
     <details class="tips">
       <summary>★ 입력 시 유의사항 — 학생 관점 표현 쓰지 않기</summary>
@@ -388,15 +386,13 @@
 })();
 </script>
 <script>
-// 유의사항 상자를 두 점검 화면에 채운다
-(function () {
-  var tpl = document.getElementById('tipsTpl');
-  Array.prototype.forEach.call(document.querySelectorAll('.tips-slot'), function (slot) {
-    slot.appendChild(document.importNode(tpl.content, true));
-  });
-})();
+// 입력 시 유의사항 상자(접힌 채로). 특기사항을 쓰는 곳마다 하나씩 붙인다.
+function tipsBox() { return document.importNode(document.getElementById('tipsTpl').content, true); }
+// 특기사항을 쓰는 대항목인가(창체 · 세특 · 자유학기 · 행특)
+function isNarrative(head) { return /창의적체험|세부능력|자유학기|행동특성|동아리|스포츠/.test(String(head)); }
 var ME = '';
 var openPad = null; // 지금 열려 있는 서명 칸 { close() }
+var OPEN_CARDS = {}; // 할 일 목록에서 펼쳐 둔 칸(할 일 id → true)
 var notice = '';
 var UNSIGN_ASK = '이미 서명하셨습니다. 체크를 풀면 서명이 취소되고, 다시 모두 체크한 뒤 서명해야 합니다. 체크를 풀까요?';
 var UNSIGNED_MSG = '체크를 풀어 서명이 취소됐습니다. 다시 모두 체크한 뒤 서명해 주세요.';
@@ -431,7 +427,7 @@ $('back').onclick = restart;
 $('other').onclick = restart;
 
 function restart() {
-  ME = ''; notice = ''; openPad = null; CK = null; BD = null;
+  ME = ''; notice = ''; openPad = null; CK = null; BD = null; OPEN_CARDS = {};
   $('name').value = '';
   say('loginMsg', ''); say('confirmMsg', ''); say('chooseMsg', '');
   showOnly('login');
@@ -559,12 +555,14 @@ function card(todo) {
   row.appendChild(b);
   c.appendChild(row);
   var holder = make('div'); c.appendChild(holder);
+  // 여러 칸을 함께 펼쳐 둘 수 있다. 펼친 칸은 목록을 새로 그려도(다른 칸 서명 저장 등) 다시 펼쳐 둔다.
+  var openIt = function () { holder.appendChild(todo.stage === '제출' ? submitPanel(todo, holder) : signPanel(todo, holder)); };
   b.onclick = function () {
-    if (holder.firstChild) { holder.innerHTML = ''; openPad = null; return; }
-    if (openPad) openPad.close();
-    openPad = { close: function () { holder.innerHTML = ''; } };
-    holder.appendChild(todo.stage === '제출' ? submitPanel(todo, holder) : signPanel(todo, holder));
+    if (holder.firstChild) { holder.innerHTML = ''; delete OPEN_CARDS[todo.id]; return; }
+    OPEN_CARDS[todo.id] = true;
+    openIt();
   };
+  if (OPEN_CARDS[todo.id]) openIt();
   return c;
 }
 
@@ -601,6 +599,7 @@ function submitPanel(todo, holder) {
         wrap.appendChild(padBox);
         cl.update();
       } else {
+        wrap.appendChild(tipsBox());
         wrap.appendChild(padBox);
         shown = true; padBox.appendChild(signPanel(todo, holder));
       }
@@ -922,6 +921,7 @@ function renderSections(box) {
     if (CK.chips[sec.no]) CK.chips[sec.no].head = hc;
     card.appendChild(head);
     if (sec.print) card.appendChild(printHow(sec.print));
+    if (isNarrative(sec.name)) card.appendChild(tipsBox());
     sec.items.forEach(function (it) {
       card.appendChild(sentenceRow(it, sec));
       var dk = dayKindOf(it.text);
@@ -1328,6 +1328,7 @@ function renderBidam(msg) {
 function checklistBox(signId, check, enabled, onState, opts) {
   opts = opts || {};
   var el = make('div', 'bd-checks');
+  el.appendChild(tipsBox());
   var cnt = make('p', 'small bd-count', '');
   var msg = make('p', 'small ck-save', '');
   var boxes = {};
@@ -1596,7 +1597,7 @@ function signPanel(todo, holder, after) {
   var out = make('div'); out.setAttribute('aria-live', 'polite'); panel.appendChild(out);
 
   clear.onclick = function () { pad.clear(); out.innerHTML = ''; };
-  close.onclick = function () { holder.innerHTML = ''; openPad = null; };
+  close.onclick = function () { holder.innerHTML = ''; openPad = null; delete OPEN_CARDS[todo.id]; };
   save.onclick = function () {
     out.innerHTML = '';
     if (pad.isEmpty()) { out.appendChild(make('div', 'msg bad', '아직 서명이 없습니다. 칸에 서명한 뒤 저장해 주세요')); return; }
@@ -1604,6 +1605,7 @@ function signPanel(todo, holder, after) {
     save.disabled = true; clear.disabled = true; close.disabled = true;
     google.script.run
       .withSuccessHandler(function (r) {
+        delete OPEN_CARDS[todo.id];   // 서명을 마친 칸은 접는다
         if (after) { after('«' + todo.title + '» 서명을 저장했습니다.'); return; }
         notice = '«' + todo.title + '» 서명을 저장했습니다.'; render(r);
       })
