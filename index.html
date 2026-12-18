@@ -931,7 +931,7 @@ function renderSections(box) {
       // 학급회장 문장 아래엔 임기 안내 표, «임원 명단 출력» 문장 아래엔 이 반 임원 명단(인쇄 단추)
       if (/^\[자율활동\].*회장/.test(it.text) && d.periods) card.appendChild(officerBox([], d.periods));
       if (/^\[자율활동\].*임원 명단/.test(it.text) && d.officers && d.officers.length) card.appendChild(officerBox(d.officers, null));
-      if (/스포츠클럽/.test(it.text) && d.sports) card.appendChild(sportsBox(d.sports));
+      if (/학교스포츠클럽 활동 입력/.test(it.text) && d.sports) card.appendChild(sportsBox(d.sports));
     });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
