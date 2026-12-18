@@ -285,7 +285,7 @@ function say(boxId, text) {
   if (text) box.appendChild(make('div', 'msg bad', text));
 }
 
-// ───────────── 이름 → «맞나요?» → 내 할 일
+// ───────────── 이름 → «맞으신가요?» → 내 할 일
 
 $('go').onclick = find;
 $('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') find(); });
@@ -319,7 +319,7 @@ function find() {
 function askConfirm(label) {
   var q = $('confirmQ'); q.innerHTML = '';
   q.appendChild(make('strong', '', label));
-  q.appendChild(document.createTextNode(' 선생님 맞나요?'));
+  q.appendChild(document.createTextNode(' 선생님 맞으신가요?'));
   $('yes').onclick = function () { enter(label, 'confirmMsg', $('yes')); };
   say('confirmMsg', '');
   showOnly('confirm');
