@@ -164,6 +164,11 @@
   .bd-guide .head { border-top: 0; padding-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--sub); }
   .bd-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--warn); font-size: 14px; font-weight: 700; }
 
+  /* 점검 화면 대항목 위의 나이스 출력 방법 */
+  .print-how { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; color: var(--ink); line-height: 1.55; }
+  .print-how b { margin-right: 4px; }
+  .print-how .how { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 13px; }
+
   /* 이름 칸 아래 접어 둔 짧은 안내(일정 · 꼭 알아 둘 것) */
   #login { max-width: none; }   /* 이름 칸 카드도 다음 화면 카드들과 같은 가로 폭 */
   .guide { margin-top: 20px; padding-top: 14px; border-top: 2px dashed var(--line); }
@@ -707,6 +712,13 @@ function renderSections(box) {
     var hc = make('span', 'chip empty'); head.appendChild(hc);
     if (CK.chips[sec.no]) CK.chips[sec.no].head = hc;
     card.appendChild(head);
+    if (sec.print) {
+      var pr = make('p', 'print-how');
+      pr.appendChild(make('b', '', '출력 방법 '));
+      pr.appendChild(document.createTextNode(sec.print.path));
+      pr.appendChild(make('span', 'how', sec.print.how));
+      card.appendChild(pr);
+    }
     sec.items.forEach(function (it) { card.appendChild(sentenceRow(it, sec)); });
     if (d.mode === 'cross') card.appendChild(errorArea(sec));
     box.appendChild(card);
