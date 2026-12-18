@@ -202,9 +202,11 @@
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .officers .sched td { color: var(--ink); }
   .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
-  .copy-chip { font: inherit; font-size: 13px; padding: 2px 10px; margin: 0 2px; vertical-align: baseline; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .copy-chip:hover { border-color: var(--accent); }
-  .copy-chip.done { background: var(--c3-bg); color: var(--c3-fg); border-color: var(--c3-fg); }
+  .copy-chip { display: inline-flex; align-items: stretch; gap: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 0; margin: 2px 2px; vertical-align: middle; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; }
+  .copy-chip .cc-text { padding: 2px 8px; }
+  .copy-chip .cc-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+  .copy-chip:hover .cc-text { background: var(--accent-soft); }
+  .copy-chip.done { border-color: var(--c3-fg); background: var(--c3-bg); color: var(--c3-fg); }
   .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
   .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
   .officers .of-head .of-title { margin: 0; }
@@ -854,7 +856,7 @@ function officerBox(list, per) {
       ptb.appendChild(r2);
     }
     pt.appendChild(ptb); box.appendChild(pt);
-    box.appendChild(make('p', 'of-hint', '날짜를 누르면 (괄호까지) 복사됩니다. 특기사항에 붙여 넣으세요.'));
+    box.appendChild(make('p', 'of-hint', '«복사»가 붙은 날짜를 누르면 (괄호까지) 복사됩니다. 특기사항에 붙여 넣으세요.'));
   }
   if (!list.length) return box;
   var tt = make('div', 'of-head');
@@ -886,14 +888,25 @@ function copyCell(range) {
 
 // 누르면 text 를 복사하는 작은 단추. 체크 칸(label) 안에 있어도 체크가 바뀌지 않게 기본 동작을 막는다.
 function copyChip(label, text) {
-  var b = make('button', 'copy-chip', label);
+  // 생김새: [글 | ⧉ 복사] — 오른쪽 «복사» 표시로 누르는 단추임을 알린다
+  var b = make('button', 'copy-chip');
   b.type = 'button';
   b.title = '눌러서 복사';
+  b.setAttribute('aria-label', label + ' 복사하기');
+  var fill = function () {
+    b.innerHTML = '';
+    b.appendChild(make('span', 'cc-text', label));
+    var tag = make('span', 'cc-tag');
+    tag.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    tag.appendChild(document.createTextNode('복사'));
+    b.appendChild(tag);
+  };
+  fill();
   b.onclick = function (e) {
     e.preventDefault(); e.stopPropagation();
     var done = function () {
-      b.textContent = '복사됨 ✓'; b.classList.add('done');
-      setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 1200);
+      b.innerHTML = ''; b.appendChild(make('span', 'cc-text', '복사됨 ✓ 붙여 넣으세요')); b.classList.add('done');
+      setTimeout(function () { fill(); b.classList.remove('done'); }, 1500);
     };
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
