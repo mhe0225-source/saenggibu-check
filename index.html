@@ -601,6 +601,7 @@ function submitPanel(todo, holder) {
       if (c.total) {
         wrap.appendChild(make('p', 'bd-guide-title', '입력사항 — 내가 쓴 내용을 확인하고 체크해 주세요'));
         var cl = checklistBox(todo.id, c, true, onState, {
+          subject: todo.title.replace(/^제출\s*·\s*/, ''),
           signed: function () { return todo.signed; },
           asked: function () { todo.signed = false; },
           onUnsigned: function () {
@@ -894,31 +895,33 @@ var TOPIC_TERMS = [
   { name: '1기', range: '8/18 ~ 10/22',
     tue: ['8/25', '9/1', '9/8', '9/15', '9/22', '9/29', '10/13', '10/20'], tueH: '8회 16시간',
     thu: ['8/20', '8/27', '9/3', '9/10', '9/17', '10/1', '10/8', '10/15', '10/22'], thuH: '9회 18시간',
-    off: '수업 없음: 화 8/18(개학 · 창체의 날) · 10/6(창체의 날), 목 9/24(추석 연휴)' },
+    offTue: '수업 없음: 8/18(개학 · 창체의 날), 10/6(창체의 날)', offThu: '수업 없음: 9/24(추석 연휴)' },
   { name: '2기', range: '10/27 ~ 1/5',
     tue: ['10/27', '11/3', '11/10', '11/24', '12/1', '12/8', '12/22', '12/29', '1/5'], tueH: '9회 18시간',
     thu: ['11/5', '11/12', '11/17(화)', '11/26', '12/3', '12/10', '12/17', '12/24'], thuH: '8회 16시간',
-    off: '11/17(화)은 목요일 시간표로 운영해 목요일반 수업입니다. 수업 없음: 화 12/15(기말고사), 목 10/29(기말고사) · 11/19(수능 재량휴업일) · 12/31(전교회장 선거 · 동아리). 1/5(화)는 강사가 출근하지 않아 직강 · 코티칭 선생님이 만족도 조사를 진행합니다.' }
+    offTue: '수업 없음: 11/17(목요일 시간표 운영), 12/15(기말고사). 1/5는 강사가 출근하지 않아 직강 · 코티칭 선생님이 만족도 조사를 진행합니다.',
+    offThu: '11/17(화)은 목요일 시간표로 운영해 목요일반 수업입니다. 수업 없음: 10/29(기말고사), 11/19(수능 재량휴업일), 12/31(전교회장 선거 · 동아리).' }
 ];
-function topicTable() {
+function topicTable(day) {   // day: 'tue' | 'thu' — 그 요일반만 보여 준다
   var box = make('div', 'officers days');
-  box.appendChild(make('p', 'of-title', '주제선택 수업일 (화 · 목 3~4교시, 학기 합계 화 34시간 + 목 34시간 = 68시간)'));
+  var dayName = day === 'tue' ? '화요일반' : '목요일반';
+  box.appendChild(make('p', 'of-title', '주제선택 ' + dayName + ' 수업일 (3~4교시, 1기 + 2기 = 34시간)'));
   TOPIC_TERMS.forEach(function (tm) {
-    box.appendChild(make('p', 'topic-term', tm.name + ' (' + tm.range + ')'));
+    box.appendChild(make('p', 'topic-term', tm.name + ' (' + tm.range + ') · ' + (day === 'tue' ? tm.tueH : tm.thuH)));
+    var list = day === 'tue' ? tm.tue : tm.thu;
     var t = make('table', 'sched topic');
     var hr = make('tr');
-    ['화요일반 (' + tm.tueH + ')', '목요일반 (' + tm.thuH + ')'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+    ['회', '날짜'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
     var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
     var tb = make('tbody');
-    for (var i = 0; i < Math.max(tm.tue.length, tm.thu.length); i++) {
+    list.forEach(function (dt, i) {
       var tr = make('tr');
-      tr.appendChild(make('td', 'd', tm.tue[i] || ''));
-      var th2 = tm.thu[i] || '';
-      tr.appendChild(make('td', 'd' + (/\(화\)/.test(th2) ? ' moved' : ''), th2));
+      tr.appendChild(make('td', 'p', String(i + 1)));
+      tr.appendChild(make('td', 'd' + (/\(화\)/.test(dt) && day === 'thu' ? ' moved' : ''), dt));
       tb.appendChild(tr);
-    }
+    });
     t.appendChild(tb); box.appendChild(t);
-    box.appendChild(make('p', 'of-hint', tm.off));
+    box.appendChild(make('p', 'of-hint', day === 'tue' ? tm.offTue : tm.offThu));
   });
   return box;
 }
@@ -931,7 +934,15 @@ var CAREER_B = {
   cls: { 1: ['mon', '월 1교시'], 2: ['fri', '금 2교시'], 3: ['fri', '금 1교시'], 4: ['mon', '월 4교시'], 5: ['mon', '월 2교시'],
          6: ['mon', '월 3교시'], 7: ['mon', '월 5교시', '8/31 (월)'], 8: ['fri', '금 4교시'], 9: ['fri', '금 3교시'], 10: ['fri', '금 5교시'] }
 };
-function careerBTable() {
+function subjectDays(name) {
+  var n = String(name || '').replace(/\s/g, '');
+  if (/^화주제/.test(n)) return topicTable('tue');
+  if (/^목주제/.test(n)) return topicTable('thu');
+  var m = /진로탐색B(\d+)반~(\d+)반/i.exec(n);
+  if (m) return careerBTable(Number(m[1]), Number(m[2]));
+  return null;
+}
+function careerBTable(from, to) {   // from~to 반만 단추로
   var box = make('div', 'officers days');
   box.appendChild(make('p', 'of-title', '진로탐색 B (코티칭) 반별 수업일 — 1회 1시간'));
   var bar = make('div', 'cb-bar');
@@ -939,7 +950,7 @@ function careerBTable() {
   var btns = [];
   function show(n) {
     var c = CAREER_B.cls[n], list = CAREER_B[c[0]], skip = c[2] || '';
-    btns.forEach(function (b, i) { b.classList.toggle('on', i + 1 === n); b.setAttribute('aria-pressed', i + 1 === n ? 'true' : 'false'); });
+    btns.forEach(function (b, i) { var on = i + from === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     out.innerHTML = '';
     var cnt = list.filter(function (d) { return d !== skip; }).length;
     out.appendChild(make('p', 'topic-term', '1-' + n + ' · ' + c[1] + ' · ' + cnt + '시간'));
@@ -950,7 +961,7 @@ function careerBTable() {
     });
     out.appendChild(grid);
   }
-  for (var n = 1; n <= 10; n++) {
+  for (var n = from; n <= to; n++) {
     (function (n) {
       var b = make('button', 'cb-btn', '1-' + n); b.type = 'button';
       b.onclick = function (e) { e.preventDefault(); show(n); };
@@ -958,8 +969,8 @@ function careerBTable() {
     })(n);
   }
   box.appendChild(bar); box.appendChild(out);
-  box.appendChild(make('p', 'of-hint', '반을 누르면 그 반 수업일이 나옵니다. 색칠된 날은 요일이 바뀐 날(시간표 변경)입니다. 1-7반은 8/31 수업이 없어 15시간입니다.'));
-  show(1);
+  box.appendChild(make('p', 'of-hint', '반을 누르면 그 반 수업일이 나옵니다. 색칠된 날은 요일이 바뀐 날(시간표 변경)입니다.' + (from <= 7 && 7 <= to ? ' 1-7반은 8/31 수업이 없어 15시간입니다.' : '')));
+  show(from);
   return box;
 }
 
@@ -1521,7 +1532,8 @@ function checklistBox(signId, check, enabled, onState, opts) {
       // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
       if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
       // 자유학기 이수시간 문장 아래에 주제선택 수업일
-      if (/^자유학기 이수시간/.test(it.text)) { el.appendChild(topicTable()); el.appendChild(careerBTable()); }
+      // 자유학기 이수시간 문장 아래: 이 과목에 해당하는 수업일 표만(화주제 → 화요일반, 목주제 → 목요일반, 진로탐색B → 그 반들)
+      if (/^자유학기 이수시간/.test(it.text)) { var dt = subjectDays(opts.subject); if (dt) el.appendChild(dt); }
     });
   });
   el.appendChild(msg);
@@ -1575,6 +1587,7 @@ function renderBidamBundle(box) {
           if (!(all && saved) && s.holder && s.holder.firstChild && s.padOpen) { s.holder.innerHTML = ''; openPad = null; s.padOpen = false; }
         }
       }, {
+        subject: s.name,
         signed: function () { return s.signed; },
         asked: function () { s.signed = false; },
         onUnsigned: function () { s.signed = false; reloadBidam('«' + s.name + '» ' + UNSIGNED_MSG); }
