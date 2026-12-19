@@ -982,8 +982,10 @@ function careerBTable(from, to) {   // from~to 반만 단추로
   return box;
 }
 
+// 활동일 표를 붙일 문장. 동아리는 «이수시간 기준 등록» 문장(기준 등록 때 날짜를 보므로), 자율 · 진로는 «특기사항 입력 여부» 문장.
 function dayKindOf(text) {
-  var m = /^\[(자율|동아리|진로)활동\]\s*특기사항 (입력|작성) 여부/.exec(text);
+  if (/^\[동아리활동\]\s*동아리 이수시간 기준 등록/.test(text)) return '동아리';
+  var m = /^\[(자율|진로)활동\]\s*특기사항 (입력|작성) 여부/.exec(text);
   return m ? m[1] : '';
 }
 
