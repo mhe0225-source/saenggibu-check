@@ -144,6 +144,9 @@
   .sent { display: flex; gap: 12px; align-items: flex-start; padding: 13px 0; border-top: 1px solid var(--line); color: var(--ink); cursor: pointer; }
   .sent input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
   .sent .txt { flex: 1; white-space: pre-line; }
+  .sent .txt.hang { display: flex; gap: 0.3em; }
+  .sent .txt.hang .pfx { flex: none; white-space: nowrap; }
+  .sent .txt.hang .body { flex: 1; min-width: 0; }
   .sent.off { cursor: default; color: var(--sub); }
   .sent .tag { flex: none; margin-top: 2px; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 12px; font-weight: 700; }
   /* 나이스 점검(창체 특기사항 대원칙): 앱 색(주황 계열 c4)에 맞춘 차분한 강조 + 굵은 첫 줄 */
@@ -989,6 +992,16 @@ function appendRich(el, text) {
   return el;
 }
 
+// 점검 문장 글 칸. «[자율활동] …» 처럼 앞에 [영역] 이 붙고 여러 줄이면, 둘째 줄부터 [영역] 뒤 글자에 맞춰 들여 쓴다.
+function sentText(text) {
+  var m = /^(\[[^\]]+\])\s+([\s\S]*\n[\s\S]*)$/.exec(text);
+  if (!m) return appendRich(make('span', 'txt'), text);
+  var tx = make('span', 'txt hang');
+  tx.appendChild(make('span', 'pfx', m[1]));
+  tx.appendChild(appendRich(make('span', 'body'), m[2]));
+  return tx;
+}
+
 function sentenceRow(it, sec) {
   var text = it.text.replace(/ \/ /g, '\n');
   if (it.owner !== '담임') {
@@ -1002,7 +1015,7 @@ function sentenceRow(it, sec) {
       tx.appendChild(appendRich(make('b'), lines[0]));
       if (lines.length > 1) appendRich(tx, '\n' + lines.slice(1).join('\n'));
     } else {
-      appendRich(tx, text);
+      tx = sentText(text);
     }
     off.appendChild(tx);
     return off;
@@ -1018,7 +1031,7 @@ function sentenceRow(it, sec) {
     setChecked(it.id, cb.checked);
   };
   row.appendChild(cb);
-  row.appendChild(appendRich(make('span', 'txt'), text));
+  row.appendChild(sentText(text));
   return row;
 }
 
@@ -1527,7 +1540,7 @@ function checklistBox(signId, check, enabled, onState, opts) {
         clearTimeout(st.timer); st.timer = setTimeout(flush, 500);
       };
       row.appendChild(cb);
-      row.appendChild(appendRich(make('span', 'txt'), it.text.replace(/ \/ /g, '\n')));
+      row.appendChild(sentText(it.text.replace(/ \/ /g, '\n')));
       el.appendChild(row);
       // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
       if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
