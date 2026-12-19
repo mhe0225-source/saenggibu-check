@@ -752,7 +752,7 @@ function updateCounts() {
   var d = CK.data;
   var o = overall();
   if (d.mode === 'fix') {
-    $('ckProgressText').textContent = d.errors.length ? '고칠 오류 ' + d.errors.length + '개 중 ' + o.done + '개를 고쳤습니다.' : '지적받은 오류가 없습니다.';
+    $('ckProgressText').textContent = d.errors.length ? '고칠 오류 ' + d.errors.length + '개 중 ' + o.done + '개를 고쳤습니다.' : '오류 항목이 없습니다.';
   } else if (o.empty) {
     $('ckProgressText').textContent = '이 학년의 점검 문장이 아직 없습니다. 담당자에게 알려 주세요.';
   } else {
@@ -1277,7 +1277,7 @@ function renderFix(box) {
   var errs = CK.data.errors;
   if (!errs.length) {
     var none = make('section', 'card');
-    none.appendChild(make('h2', '', '지적받은 곳이 없습니다'));
+    none.appendChild(make('h2', '', '오류 항목이 없습니다'));
     none.appendChild(make('p', 'small', CK.data.ready && CK.data.ready.waiting && CK.data.ready.waiting.length
       ? '아직 적힌 오류가 없습니다. 1차 · 2차 점검이 끝나면 다시 확인한 뒤 서명해 주세요.'
       : '고칠 오류가 없습니다. 아래에서 바로 서명하시면 됩니다.'));
