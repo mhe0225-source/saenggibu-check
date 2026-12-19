@@ -254,6 +254,9 @@
   .tips .sched thead th { background: var(--soft); font-weight: 700; }
   .tips ul { margin: 4px 0 0; padding-left: 20px; }
   .tips li { color: var(--ink); }
+  .doc-link { display: inline-block; margin: -12px 0 24px; padding: 9px 20px; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); font-weight: 700; text-decoration: none; }
+  .doc-link:hover { background: var(--accent-soft); }
+  .doc-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -263,6 +266,8 @@
       <span class="pill">선생님 점검</span>
       <h1>2026학년도 학교생활기록부 점검</h1>
       <p class="lead">이름을 입력하면 해야 할 점검과 서명이 나옵니다.</p>
+      <!-- 연수 자료 PDF(깃허브에 함께 올린 파일). 구글 안 화면에서도 열리게 전체 주소로 -->
+      <a class="doc-link" href="https://mhe0225-source.github.io/saenggibu-check/yeonsu-2026.pdf" target="_blank" rel="noopener">📄 연수 자료 보기 (PDF)</a>
     </div>
     <!-- 컴퓨터에서 열었을 때 휴대폰으로 옮겨 가는 QR(주소: 깃허브 선생님 화면). 휴대폰에서는 숨긴다 -->
     <figure class="qr">
