@@ -710,6 +710,7 @@ function renderCheck() {
   CK.chips = {};
   renderCats();                       // 위쪽 칩을 먼저 만들어야 아래 카드가 자기 칩에 연결된다
   var sec = $('ckSections'); sec.innerHTML = '';
+  if (ckBlocked()) sec.appendChild(make('p', 'bd-warn', '⏳ ' + d.ready.message + '.'));
   if (d.mode === 'fix') renderFix(sec); else renderSections(sec);
   renderSignCard();
   updateCounts();
@@ -729,6 +730,11 @@ function secCounts(sec) {
   });
   return { total: total, done: done };
 }
+// 앞 단계(우리 반 입력 · 1차 점검) 서명이 아직 없어 이 점검을 시작할 수 없는가(서버가 알려 준다)
+function ckBlocked() {
+  var d = CK.data;
+  return d.mode !== 'fix' && !!(d.ready && d.ready.waiting && d.ready.waiting.length);
+}
 function overall() {
   var d = CK.data;
   if (d.mode === 'fix') {
@@ -738,7 +744,7 @@ function overall() {
   }
   var total = 0, done = 0;
   d.sections.forEach(function (s) { var c = secCounts(s); total += c.total; done += c.done; });
-  return { total: total, done: done, ok: total > 0 && done === total, empty: total === 0 };
+  return { total: total, done: done, ok: total > 0 && done === total && !ckBlocked(), empty: total === 0, wait: ckBlocked() };
 }
 
 function renderCats() {
@@ -784,7 +790,7 @@ function updateCounts() {
     if (!o.ok && CK.signHolder && CK.signHolder.firstChild) { CK.signHolder.innerHTML = ''; openPad = null; }   // 열려 있던 서명 칸도 바로 닫는다
     CK.signHint.textContent = o.ok
       ? '점검을 마쳤습니다. 서명해 주세요.'
-      : (d.mode === 'fix' ? (o.wait ? d.ready.message + '.' : '고치지 않은 오류가 있습니다. 모두 고친 뒤 서명할 수 있습니다.') : (o.empty ? '' : '남은 문장 ' + (o.total - o.done) + '개를 확인하면 서명할 수 있습니다.'));
+      : (d.mode === 'fix' ? (o.wait ? d.ready.message + '.' : '고치지 않은 오류가 있습니다. 모두 고친 뒤 서명할 수 있습니다.') : (o.wait ? d.ready.message + '.' : (o.empty ? '' : '남은 문장 ' + (o.total - o.done) + '개를 확인하면 서명할 수 있습니다.')));
   }
 }
 
@@ -1030,6 +1036,7 @@ function sentenceRow(it, sec) {
   var row = make('label', 'sent');
   var cb = make('input'); cb.type = 'checkbox';
   cb.checked = !!CK.data.checked[it.id];
+  if (ckBlocked() && !cb.checked) { cb.disabled = true; row.className += ' off'; }   // 앞 단계가 끝나기 전엔 체크 못 함(이미 한 체크를 푸는 것은 된다)
   cb.onchange = function () {
     if (!cb.checked && CK.data.task.signed && !okWithout(it.id)) {
       if (!confirm(UNSIGN_ASK)) { cb.checked = true; return; }
@@ -1243,6 +1250,7 @@ function errorArea(sec) {
     box.appendChild(item);
   });
   var open = make('button', 'ghost mini', '오류 적기');
+  open.disabled = ckBlocked();   // 앞 단계가 끝나기 전엔 오류도 못 적는다
   var holder = make('div');
   open.onclick = function () {
     if (holder.firstChild) { holder.innerHTML = ''; return; }
