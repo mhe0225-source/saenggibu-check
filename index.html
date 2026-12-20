@@ -213,6 +213,7 @@
   .officers .sched th, .officers .sched td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .officers .sched.terms th { width: 42%; background: var(--soft); color: var(--ink); font-weight: 700; vertical-align: middle; }
+  @media (max-width: 640px) { .officers .sched.terms, .officers .sched.terms tbody, .officers .sched.terms tr, .officers .sched.terms th, .officers .sched.terms td { display: block; width: auto; } .officers .sched.terms td { border-top: 0; } }   /* 휴대폰: 구분 위 · 기간 아래 */
   .officers .sched td { color: var(--ink); }
   .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
   .copy-chip { display: inline-flex; align-items: stretch; gap: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 0; margin: 2px 2px; vertical-align: middle; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; max-width: 100%; }
@@ -431,6 +432,9 @@ var UNSIGN_ASK = '이미 서명하셨습니다. 체크를 풀면 서명이 취�
 var UNSIGNED_MSG = '체크를 풀어 서명이 취소됐습니다. 다시 모두 체크한 뒤 서명해 주세요.';
 var UNFIX_ASK = '이미 서명하셨습니다. «수정했어요» 를 풀면 서명이 취소되고, 다시 모두 고친 뒤 서명해야 합니다. 풀까요?';
 var UNFIXED_MSG = '«수정했어요» 를 풀어 서명이 취소됐습니다. 모두 고친 뒤 다시 서명해 주세요(같은 과목을 쓴 다른 선생님의 서명도 함께 취소됩니다).';
+// «6반~10반» 같은 범위가 «~» 앞뒤에서 줄이 갈리지 않게 붙여 둔다(보이는 글만, 저장 · 복사되는 글은 그대로)
+function keepRange(t) { return String(t).replace(/(\S)~(\S)/g, '$1\u2060~\u2060$2'); }
+
 var SAVERS = [];    // 비담임 점검사항 체크 칸들(저장 대기 중인지 · 바로 보내기)
 
 // 화면을 닫거나 다른 앱으로 넘어갈 때: 모아 두던 체크를 바로 보내고, 저장 전인 것이 있으면 닫기 전에 묻는다
@@ -576,7 +580,7 @@ function card(todo) {
   var head = make('div', 'card-head');
   head.appendChild(make('span', 'phase-pill', isSubmit ? '제출' : isFinal ? '최종 서명' : '점검'));
   if (isSubmit && todo.subjectKind) head.appendChild(make('span', 'kind-tag', todo.subjectKind === '교과' ? '과세특' : todo.subjectKind));
-  head.appendChild(make('h2', '', todo.title));
+  head.appendChild(make('h2', '', keepRange(todo.title)));
   var chipText = todo.progress
     ? '서명 ' + todo.progress.done + '/' + todo.progress.total + '과목'
     : (todo.signed ? '서명함 · ' + stamp(todo.signedAt) : '서명 전');
@@ -736,7 +740,7 @@ function renderCheck() {
   var y = window.scrollY;
   openPad = null;
   $('ckStage').textContent = STAGE_NAME[t.stage] || t.stage;
-  $('ckTitle').textContent = t.title;
+  $('ckTitle').textContent = keepRange(t.title);
   $('ckWhen').textContent = when(t);
   fillGuide($('ckGuide'), GUIDE[d.mode]);
   ckError('');
@@ -1566,7 +1570,7 @@ function renderBidam(msg) {
   var y = window.scrollY;
   openPad = null;
   $('bdStage').textContent = BD_STAGE[t.stage] || t.stage;
-  $('bdTitle').textContent = t.title;
+  $('bdTitle').textContent = keepRange(t.title);
   $('bdWhen').textContent = when(t);
   fillGuide($('bdGuide'), d.mode === 'fix' ? BD_GUIDE.fix : BD_GUIDE.bundle);
   bdMsg(msg, 'ok');
