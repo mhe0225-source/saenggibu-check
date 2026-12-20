@@ -406,7 +406,9 @@
       return function () {
         var args = Array.prototype.slice.call(arguments);
         var bad = function (msg) { if (fail) fail(new Error(msg)); else console.error(msg); };
-        fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit' })
+        var body = JSON.stringify({ fn: fn, args: args });
+        // keepalive: 창을 닫거나 다른 앱으로 넘어가도 보내던 저장이 끝까지 가게(브라우저 한도 64KB 아래일 때만)
+        fetch(API, { method: 'POST', body: body, credentials: 'omit', keepalive: body.length < 60000 })
           .then(function (r) { return r.json(); })
           .then(function (r) { if (r.error !== undefined) bad(r.error); else if (ok) ok(r.ok); },
                 function () { bad('인터넷 연결을 확인한 뒤 다시 해 주세요'); });
@@ -429,6 +431,28 @@ var UNSIGN_ASK = '이미 서명하셨습니다. 체크를 풀면 서명이 취�
 var UNSIGNED_MSG = '체크를 풀어 서명이 취소됐습니다. 다시 모두 체크한 뒤 서명해 주세요.';
 var UNFIX_ASK = '이미 서명하셨습니다. «수정했어요» 를 풀면 서명이 취소되고, 다시 모두 고친 뒤 서명해야 합니다. 풀까요?';
 var UNFIXED_MSG = '«수정했어요» 를 풀어 서명이 취소됐습니다. 모두 고친 뒤 다시 서명해 주세요(같은 과목을 쓴 다른 선생님의 서명도 함께 취소됩니다).';
+var SAVERS = [];    // 비담임 점검사항 체크 칸들(저장 대기 중인지 · 바로 보내기)
+
+// 화면을 닫거나 다른 앱으로 넘어갈 때: 모아 두던 체크를 바로 보내고, 저장 전인 것이 있으면 닫기 전에 묻는다
+function unsavedWork() {
+  if (CK && (CK.inflight || Object.keys(CK.queue).length)) return '체크';
+  SAVERS = SAVERS.filter(function (x) { return x.el.isConnected; });
+  if (SAVERS.some(function (x) { return x.busy(); })) return '체크';
+  if (document.querySelector('canvas.pad[data-inked]')) return '서명';
+  var typed = [].some.call(document.querySelectorAll('.panel textarea, .panel input[type=text]'), function (t) { return t.isConnected && t.value.trim(); });
+  return typed ? '오류' : '';
+}
+function flushAllNow() {
+  if (CK && CK.timer) { clearTimeout(CK.timer); CK.timer = null; flushChecks(); }
+  SAVERS.forEach(function (x) { if (x.el.isConnected && x.busy()) x.flush(); });
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAllNow(); });
+window.addEventListener('pagehide', flushAllNow);
+window.addEventListener('beforeunload', function (e) {
+  flushAllNow();
+  if (unsavedWork()) { e.preventDefault(); e.returnValue = ''; return ''; }
+});
+
 var CK = null;      // 지금 열려 있는 점검 화면 { data, queue, inflight, timer, chips, signBtn, signHint }
 var BD = null;      // 지금 열려 있는 비담임 점검 화면(A · B 점검 · 수정 확인)의 데이터
 
@@ -1636,6 +1660,7 @@ function checklistBox(signId, check, enabled, onState, opts) {
   el.appendChild(msg);
   var n0 = count();
   cnt.textContent = '점검사항 ' + total() + '개 중 ' + n0 + '개를 확인했습니다.';
+  SAVERS.push({ el: el, busy: function () { return !saved(); }, flush: function () { clearTimeout(st.timer); flush(); } });   // 나가기 전에 저장 · 경고용
   return { el: el, update: update };
 }
 
@@ -1875,7 +1900,7 @@ function attachPad(canvas) {
   blank();
   g.strokeStyle = '#111111'; g.fillStyle = '#111111'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
   canvas.addEventListener('pointerdown', function (e) {
-    drawing = true; last = pos(e); inked = true;
+    drawing = true; last = pos(e); inked = true; canvas.setAttribute('data-inked', '1');
     try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* 없어도 그려진다 */ }
     g.fillStyle = '#111111';
     g.beginPath(); g.arc(last.x, last.y, 2.5, 0, Math.PI * 2); g.fill();
@@ -1892,7 +1917,7 @@ function attachPad(canvas) {
     canvas.addEventListener(n, function () { drawing = false; });
   });
   return {
-    clear: function () { blank(); inked = false; },
+    clear: function () { blank(); inked = false; canvas.removeAttribute('data-inked'); },
     isEmpty: function () { return !inked; },
     // 저장할 때는 절반 크기로 줄인다(시트 칸 하나에 글로 들어가야 해서)
     toPng: function () {
