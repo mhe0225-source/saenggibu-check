@@ -143,7 +143,7 @@
   .ck-save { min-height: 1.4em; margin: 6px 0 0; }
   .sent { display: flex; gap: 12px; align-items: flex-start; padding: 13px 0; border-top: 1px solid var(--line); color: var(--ink); cursor: pointer; }
   .sent input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
-  .sent .txt { flex: 1; white-space: pre-line; }
+  .sent .txt { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }   /* 휴대폰에서 긴 글(띄어쓰기 없는 메뉴 경로 등)이 카드 밖으로 나가지 않게 */
   .sent .txt.hang { display: flex; gap: 0.3em; }
   .sent .txt.hang .pfx { flex: none; white-space: nowrap; }
   .sent .txt.hang .body { flex: 1; min-width: 0; }
@@ -208,8 +208,9 @@
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
   .officers .sched td { color: var(--ink); }
   .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
-  .copy-chip { display: inline-flex; align-items: stretch; gap: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 0; margin: 2px 2px; vertical-align: middle; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; }
-  .copy-chip .cc-text { padding: 2px 8px; }
+  .copy-chip { display: inline-flex; align-items: stretch; gap: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 0; margin: 2px 2px; vertical-align: middle; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .copy-chip .cc-text { padding: 2px 8px; white-space: normal; overflow-wrap: anywhere; text-align: left; min-width: 0; }
+  .copy-chip .cc-tag { flex: none; white-space: nowrap; }
   .copy-chip .cc-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
   .copy-chip:hover .cc-text { background: var(--accent-soft); }
   .copy-chip.done { border-color: var(--c3-fg); background: var(--c3-bg); color: var(--c3-fg); }
@@ -579,7 +580,7 @@ function card(todo) {
   c.appendChild(row);
   var holder = make('div'); c.appendChild(holder);
   // 여러 칸을 함께 펼쳐 둘 수 있다. 펼친 칸은 목록을 새로 그려도(다른 칸 서명 저장 등) 다시 펼쳐 둔다.
-  var openIt = function () { holder.appendChild(todo.stage === '제출' ? submitPanel(todo, holder) : signPanel(todo, holder)); };
+  var openIt = function () { holder.innerHTML = ''; holder.appendChild(todo.stage === '제출' ? submitPanel(todo, holder) : signPanel(todo, holder)); };
   b.onclick = function () {
     if (holder.firstChild) { holder.innerHTML = ''; delete OPEN_CARDS[todo.id]; return; }
     OPEN_CARDS[todo.id] = true;
@@ -600,7 +601,7 @@ function submitPanel(todo, holder) {
       var shown = false;
       function onState(all, saved) {
         if (all && saved) {
-          if (!shown) { padBox.innerHTML = ''; padBox.appendChild(signPanel(todo, holder)); shown = true; }
+          if (!shown) { padBox.innerHTML = ''; padBox.appendChild(signPanel(todo, holder)); shown = true; }   // 이미 떠 있으면 또 만들지 않는다
         } else {
           shown = false; padBox.innerHTML = '';
           padBox.appendChild(make('p', 'bd-warn', '입력사항을 모두 체크하면 서명 칸이 나타납니다.'));
@@ -1424,9 +1425,14 @@ function renderSignCard() {
   row.appendChild(CK.signBtn); box.appendChild(row);
   var holder = make('div'); box.appendChild(holder);
   CK.signHolder = holder;
+  var opening = false;   // 빨리 두 번 눌러도 서명 칸은 하나만
   CK.signBtn.onclick = function () {
+    if (opening) return;
     if (holder.firstChild) { holder.innerHTML = ''; openPad = null; return; }
+    opening = true;
     whenIdle(function () {
+      opening = false;
+      holder.innerHTML = '';
       openPad = { close: function () { holder.innerHTML = ''; } };
       holder.appendChild(signPanel(t, holder));
     });
