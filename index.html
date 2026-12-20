@@ -212,10 +212,11 @@
   .officers .sched { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
   .officers .sched th, .officers .sched td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
   .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
+  .officers .sched.terms th { width: 42%; background: var(--soft); color: var(--ink); font-weight: 700; vertical-align: middle; }
   .officers .sched td { color: var(--ink); }
   .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
   .copy-chip { display: inline-flex; align-items: stretch; gap: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 0; margin: 2px 2px; vertical-align: middle; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; max-width: 100%; }
-  .copy-chip .cc-text { padding: 2px 8px; white-space: normal; overflow-wrap: anywhere; text-align: left; min-width: 0; }
+  .copy-chip .cc-text { padding: 2px 8px; white-space: normal; overflow-wrap: break-word; text-align: left; min-width: 0; }
   .copy-chip .cc-tag { flex: none; white-space: nowrap; }
   .copy-chip .cc-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
   .copy-chip:hover .cc-text { background: var(--accent-soft); }
@@ -1155,23 +1156,17 @@ function printHow(p) {
 function officerBox(list, per) {
   var box = make('div', 'officers');
   if (per) {
-    // 임기 안내: 구분 | 1학기 | 2학기 (학생회는 1년이라 두 칸을 합친다)
+    // 임기 안내: 줄마다 «구분 | 기간» 두 칸(휴대폰에서도 옆으로 넘치지 않게 세 칸 대신 두 칸)
     box.appendChild(make('p', 'of-title', '임기 안내'));
-    var pt = make('table', 'sched');
-    var ph = make('tr');
-    ['구분', '1학기', '2학기'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; ph.appendChild(th); });
-    var pth = make('thead'); pth.appendChild(ph); pt.appendChild(pth);
+    var pt = make('table', 'sched terms');
     var ptb = make('tbody');
-    var r1 = make('tr');
-    var h1 = make('th', '', '학급 회장 · 부회장'); h1.scope = 'row'; r1.appendChild(h1);
-    r1.appendChild(copyCell(per.term1)); r1.appendChild(copyCell(per.term2));
-    ptb.appendChild(r1);
-    if (per.council) {
-      var r2 = make('tr');
-      var h2 = make('th', '', '학생회'); h2.scope = 'row'; r2.appendChild(h2);
-      var c2 = copyCell(per.council); c2.colSpan = 2; r2.appendChild(c2);
-      ptb.appendChild(r2);
-    }
+    [['학급 회장 · 부회장 1학기', per.term1], ['학급 회장 · 부회장 2학기', per.term2], ['학생회 (1년)', per.council]].forEach(function (row) {
+      if (!row[1]) return;
+      var tr = make('tr');
+      var th = make('th', '', row[0]); th.scope = 'row'; tr.appendChild(th);
+      tr.appendChild(copyCell(row[1]));
+      ptb.appendChild(tr);
+    });
     pt.appendChild(ptb); box.appendChild(pt);
     box.appendChild(make('p', 'of-hint', '«복사»가 붙은 날짜를 누르면 (괄호까지) 복사됩니다. 특기사항에 붙여 넣으세요.'));
   }
@@ -1223,7 +1218,7 @@ function sportsBox(list) {
 function copyCell(range) {
   var text = '(' + range + ')';
   var td = make('td');
-  td.appendChild(copyChip(text, text));
+  td.appendChild(copyChip(text.replace('-', '-\u200b'), text));   // 좁은 화면에서는 «-» 뒤에서 줄을 바꾼다(복사되는 글은 그대로)
   return td;
 }
 
@@ -1233,7 +1228,7 @@ function copyChip(label, text) {
   var b = make('button', 'copy-chip');
   b.type = 'button';
   b.title = '눌러서 복사';
-  b.setAttribute('aria-label', label + ' 복사하기');
+  b.setAttribute('aria-label', String(label).replace(/\u200b/g, '') + ' 복사하기');
   var fill = function () {
     b.innerHTML = '';
     b.appendChild(make('span', 'cc-text', label));
