@@ -151,6 +151,8 @@
   .sent .txt.hang { display: flex; gap: 0.3em; }
   .sent .txt.hang .pfx { flex: none; white-space: nowrap; }
   .sent .txt.hang .body { flex: 1; min-width: 0; }
+  /* 휴대폰처럼 좁은 화면에서는 [영역] 뒤로 들여 쓰지 않고 글을 화면 너비대로 흘린다(들여 쓰면 글 칸이 너무 좁아진다) */
+  @media (max-width: 640px) { .sent .txt.hang { display: block; } .sent .txt.hang .pfx { margin-right: 0.3em; } }
   .sent.off { cursor: default; color: var(--sub); }
   .sent .tag { flex: none; margin-top: 2px; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 12px; font-weight: 700; }
   /* 나이스 점검(창체 특기사항 대원칙): 앱 색(주황 계열 c4)에 맞춘 차분한 강조 + 굵은 첫 줄 */
