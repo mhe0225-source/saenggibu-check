@@ -183,6 +183,9 @@
   .bd-guide { margin: 6px 0 0; padding: 0; list-style: none; }
   .bd-guide li { padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink); white-space: pre-line; }
   .bd-guide .head { border-top: 0; padding-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .todo-state { display: inline-block; margin: 6px 0 0; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+  .todo-state.wait { background: var(--soft); color: var(--sub); }
+  .todo-state.go { background: var(--c3-bg); color: var(--c3-fg); }
   .bd-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--warn); font-size: 14px; font-weight: 700; }
 
   /* 점검 화면 대항목 위의 나이스 출력 방법 */
@@ -587,6 +590,9 @@ function card(todo) {
   head.appendChild(make('span', 'chip' + (todo.signed ? '' : ' empty'), chipText));
   c.appendChild(head);
   c.appendChild(make('p', 'small', todo.sub));
+  // 지금 할 수 있는지(서버가 알려 준다). 서명한 카드에는 붙이지 않는다.
+  if (!todo.signed && todo.wait) c.appendChild(make('p', 'todo-state wait', '⏳ ' + todo.wait));
+  else if (!todo.signed && todo.canDo && todo.stage !== '제출') c.appendChild(make('p', 'todo-state go', '● 지금 할 수 있어요' + (todo.openCount && todo.progress ? ' (' + todo.openCount + '과목)' : '')));
   c.appendChild(make('p', 'when', when(todo)));
   if (todo.signed && todo.signImg) {
     var img = make('img', 'sig-thumb');
