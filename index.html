@@ -568,7 +568,7 @@ function card(todo) {
   if (todo.stage === 'A점검' || todo.stage === 'B점검' || todo.stage === '수정확인') {
     // A · B 점검과 수정 확인은 과목마다 서명하므로, 점검 화면을 열어 거기서 한다
     var isFix = todo.stage === '수정확인';
-    var go2 = make('button', todo.signed ? 'ghost' : '', isFix ? (todo.signed ? '수정 보기' : '수정하기') : (todo.signed ? '점검 보기' : '점검하기'));
+    var go2 = make('button', todo.signed ? 'ghost' : '', isFix ? (todo.signed ? '수정 보기' : (todo.errCount ? '수정하기' : '확인하기')) : (todo.signed ? '점검 보기' : '점검하기'));
     go2.onclick = function () { openBidam(todo, go2); };
     row.appendChild(go2);
     c.appendChild(row);
@@ -1430,7 +1430,7 @@ function renderSignCard() {
 var BD_STAGE = { 'A점검': 'A점검 · 1차', 'B점검': 'B점검 · 2차', '수정확인': '수정 확인' };
 var BD_GUIDE = {
   bundle: { title: '과목별 점검', items: ['과목마다 «점검사항» 을 보고 이상이 없으면 서명해 주세요.', '문제가 있으면 «오류 적기» 로 적어 주세요.', '앞 단계가 끝난 과목부터 할 수 있습니다.'] },
-  fix: { title: '수정 확인', items: ['점검한 선생님이 적은 오류입니다.', '나이스에서 고친 뒤 «수정했어요» 를 눌러 주세요.', '모두 고치면 서명할 수 있습니다.'] }
+  fix: { title: '수정 확인', items: ['점검한 선생님이 적은 오류입니다.', '나이스에서 고친 뒤 «수정했어요» 를 눌러 주세요.', '오류가 없어도 B점검이 끝나면 마지막으로 서명합니다.'] }
 };
 
 function openBidam(todo, btn) {
@@ -1718,7 +1718,7 @@ function renderBidamFix(box) {
   var head = make('div', 'card-head');
   head.appendChild(make('h2', '', d.subject.name));
   card.appendChild(head);
-  if (!d.errors.length) card.appendChild(make('p', 'small', '적힌 오류가 없습니다.'));
+  if (!d.errors.length) card.appendChild(make('p', 'small', '적힌 오류가 없습니다. 출력물을 마지막으로 확인한 뒤 서명해 주세요.'));
   d.errors.forEach(function (e) {
     var item = make('div', 'err-item');
     item.appendChild(make('p', '', e.content));
@@ -1748,7 +1748,7 @@ function renderBidamFix(box) {
     var img = make('img', 'sig-thumb'); img.src = t.signImg; img.alt = '내 서명';
     sc.appendChild(img);
   }
-  sc.appendChild(make('p', 'small hint', d.ready.ok ? '모두 고쳤습니다. 서명해 주세요.' : d.ready.message));
+  sc.appendChild(make('p', 'small hint', d.ready.ok ? (d.errors.length ? '모두 고쳤습니다. 서명해 주세요.' : '오류가 없습니다. 최종 확인 서명을 해 주세요.') : d.ready.message));
   var row = make('div', 'row');
   var signBtn = make('button', t.signed ? 'ghost' : '', t.signed ? '다시 서명' : '서명하기');
   signBtn.disabled = !d.ready.ok;
