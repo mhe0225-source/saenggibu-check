@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026학년도 학교생활기록부 점검</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 담당자 화면(Setup)과 선생님 화면(Teacher)이 함께 쓰는 디자인. 색은 여기 :root 에서만 정한다. */
+  :root {
+    --bg: #fbf5ea; --card: #fffdf8; --ink: #1f1a14; --sub: #6b6256; --line: #e8dfcf;
+    --accent: #d9480f; --accent-ink: #ffffff; --accent-soft: #fde6d8;
+    --bad: #b42318; --warn: #8a5a00; --ok: #1e7a47; --soft: #f5ecdc;
+    /* 칸마다 색을 달리한 분류 (배경 · 글자) */
+    --c1-bg: #fde3df; --c1-fg: #b42318;
+    --c2-bg: #dde8fb; --c2-fg: #1f4fb4;
+    --c3-bg: #dcf0e2; --c3-fg: #1e7a47;
+    --c4-bg: #fde6d0; --c4-fg: #b4540a;
+    --c5-bg: #e8e0f7; --c5-fg: #5a3fb0;
+    --c6-bg: #d9f0ee; --c6-fg: #17706a;
+    /* 할 일 구분: 제출(초록) · 점검(파랑) — 목록에서 한눈에 갈리도록 진하게 */
+    --p-submit: #0f7a3d; --p-submit-bg: #e2f6e9; --p-check: #1d4ed8; --p-check-bg: #e4ecff;
+    --p-own: #7c3aed; --p-own-bg: #f1eafe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1812; --card: #26211a; --ink: #f4ecdd; --sub: #b3a894; --line: #3a3326;
+      --accent: #ff8a4c; --accent-ink: #1c1812; --accent-soft: #3d2a1c;
+      --bad: #ff8f85; --warn: #f0c36a; --ok: #6fd49a; --soft: #2e281f;
+      --c1-bg: #4a2724; --c1-fg: #ff9d94;
+      --c2-bg: #22304f; --c2-fg: #9bb9ff;
+      --c3-bg: #1f3a2b; --c3-fg: #7fdca5;
+      --c4-bg: #45301c; --c4-fg: #ffb877;
+      --c5-bg: #34294f; --c5-fg: #c0aaff;
+      --c6-bg: #1b3a38; --c6-fg: #7fd9d1;
+      --p-submit: #4ade80; --p-submit-bg: #17321f; --p-check: #7aa2ff; --p-check-bg: #1c2a52;
+      --p-own: #c4a5ff; --p-own-bg: #2c2148;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 72px; }
+
+  .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; }
+  h1 { font-size: clamp(2rem, 6.4vw, 3.2rem); line-height: 1.18; font-weight: 900; letter-spacing: -0.03em; margin: 16px 0 14px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 1.05rem; color: var(--sub); max-width: 34em; margin: 0 0 28px; }
+  p, li { color: var(--sub); }
+  h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+  .small { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+
+  /* 순서 표시: 지금 할 차례만 주황으로 채운다 */
+  .steps { display: flex; gap: 6px; margin: 8px 0 32px; padding: 0; list-style: none; }
+  .steps li { flex: 1; min-width: 0; }
+  .steps a { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: var(--sub); font-size: 13px; font-weight: 500; text-align: center; line-height: 1.3; padding: 4px 2px; border-radius: 12px; }
+  .steps a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; border: 2px solid var(--line); background: var(--card); color: var(--sub); }
+  .steps li.done .dot { background: var(--c3-bg); border-color: var(--c3-bg); color: var(--c3-fg); }
+  .steps li.now .dot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .steps li.now a { color: var(--ink); font-weight: 700; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px; margin: 18px 0; scroll-margin-top: 16px; }
+  .card-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .badge { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; flex: none; }
+  .tone1 .badge { background: var(--c1-bg); color: var(--c1-fg); }
+  .tone2 .badge { background: var(--c2-bg); color: var(--c2-fg); }
+  .tone3 .badge { background: var(--c3-bg); color: var(--c3-fg); }
+  .tone4 .badge { background: var(--c4-bg); color: var(--c4-fg); }
+  .tone5 .badge { background: var(--c5-bg); color: var(--c5-fg); }
+  .tone6 .badge { background: var(--c6-bg); color: var(--c6-fg); }
+  /* 저장·서명 여부 표시는 칸 색과 상관없이 늘 같은 색(됨=초록, 아직=회색) */
+  .card.phase-submit { background: var(--p-submit-bg); border: 2px solid var(--p-submit); border-left-width: 12px; }
+  .card.phase-check { background: var(--p-check-bg); border: 2px solid var(--p-check); border-left-width: 12px; }
+  .phase-pill { padding: 3px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: #fff; background: var(--p-check); }
+  .phase-submit .phase-pill { background: var(--p-submit); }
+  /* 우리 반(입력 · 최종 수정)은 보라로 따로 */
+  .card.phase-own { background: var(--p-own-bg); border: 2px solid var(--p-own); border-left-width: 12px; }
+  .phase-own .phase-pill { background: var(--p-own); }
+  .kind-tag { padding: 2px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--card); color: var(--ink); border: 1px solid var(--p-submit); }
+  @media (prefers-color-scheme: dark) { .phase-pill { color: #10131c; } }
+  .chip { margin-left: auto; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--c3-bg); color: var(--c3-fg); }
+  .chip.empty { background: var(--soft); color: var(--sub); }
+
+  input[type=text] { font: inherit; padding: 12px 16px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); width: 100%; max-width: 300px; }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  button { font: inherit; font-weight: 700; padding: 11px 24px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+
+  .msg { margin: 12px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--soft); white-space: pre-wrap; color: var(--ink); }
+  .msg.bad { color: var(--bad); border: 2px solid var(--bad); background: transparent; }
+  .msg.ok { color: var(--ok); border: 2px solid var(--ok); background: transparent; }
+
+  #login { max-width: 460px; }
+  #login .row { margin-top: 16px; }
+
+  @media (max-width: 560px) {
+    main { padding: 24px 16px 56px; }
+    .card { padding: 20px 16px; border-radius: 18px; }
+    .steps { gap: 2px; }
+    .steps a { font-size: 11px; }
+    .dot { width: 36px; height: 36px; font-size: 1rem; }
+  }
+</style>
+
+<style>
+  /* 선생님 화면에만 있는 것 */
+  .choice-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; align-items: flex-start; }
+  .who-line { font-size: 1.1rem; color: var(--ink); margin: 0; }
+  .bar { height: 12px; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 12px; }
+  .bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .group-title { font-size: 1.15rem; font-weight: 700; margin: 34px 0 0; color: var(--ink); letter-spacing: -0.02em; }
+  .todo h2 { font-size: 1.15rem; }
+  .todo .when { margin: 8px 0 0; font-size: 14px; color: var(--ink); font-weight: 500; }
+  .sig-thumb { display: block; height: 56px; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; margin-top: 12px; }
+  .panel { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--line); }
+  .pad { display: block; width: 100%; max-width: 480px; aspect-ratio: 3 / 1; background: #fff; border: 2px solid var(--line); border-radius: 14px; touch-action: none; cursor: crosshair; margin-top: 10px; }
+  .note { background: var(--soft); border-radius: 14px; padding: 12px 16px; font-size: 14px; color: var(--sub); margin: 20px 0 0; }
+  .note .note-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .note .note-list { margin: 0; padding-left: 20px; line-height: 1.75; color: var(--ink); }
+  .note .note-list strong { font-weight: 700; color: var(--accent); }
+
+  /* 점검 화면(문장 체크 · 오류 적기 · 오류 고침) */
+  .ck-title { font-size: clamp(1.7rem, 5.4vw, 2.4rem); margin: 12px 0 6px; }
+  .ck-top { margin: 0 0 18px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+  .cat { border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .cat.t1 { background: var(--c1-bg); color: var(--c1-fg); }
+  .cat.t2 { background: var(--c2-bg); color: var(--c2-fg); }
+  .cat.t3 { background: var(--c3-bg); color: var(--c3-fg); }
+  .cat.t4 { background: var(--c4-bg); color: var(--c4-fg); }
+  .cat.t5 { background: var(--c5-bg); color: var(--c5-fg); }
+  .cat.t6 { background: var(--c6-bg); color: var(--c6-fg); }
+  .cat .n { margin-left: 6px; font-weight: 500; opacity: .85; }
+  .cat.done::before { content: '✓ '; }
+  .cat:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .ck-save { min-height: 1.4em; margin: 6px 0 0; }
+  .sent { display: flex; gap: 12px; align-items: flex-start; padding: 13px 0; border-top: 1px solid var(--line); color: var(--ink); cursor: pointer; }
+  .sent input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+  .sent .txt { flex: 1; white-space: pre-line; }
+  .sent .txt.hang { display: flex; gap: 0.3em; }
+  .sent .txt.hang .pfx { flex: none; white-space: nowrap; }
+  .sent .txt.hang .body { flex: 1; min-width: 0; }
+  .sent.off { cursor: default; color: var(--sub); }
+  .sent .tag { flex: none; margin-top: 2px; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 12px; font-weight: 700; }
+  /* 나이스 점검(창체 특기사항 대원칙): 앱 색(주황 계열 c4)에 맞춘 차분한 강조 + 굵은 첫 줄 */
+  .sent.off.must { margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-left: 6px solid var(--c4-fg); border-radius: 12px; background: var(--c4-bg); color: var(--ink); }
+  .sent.off.must .tag { background: var(--card); color: var(--c4-fg); border: 1px solid var(--c4-fg); }
+  .sent.off.must .txt b { display: block; font-weight: 800; color: var(--ink); }
+  .ck-sec .card-head .chip { margin-left: auto; }
+  .err-box { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
+  .err-item { margin: 8px 0; padding: 12px 14px; border-radius: 14px; background: var(--soft); color: var(--ink); }
+  .err-item .who { margin: 4px 0 0; font-size: 13px; color: var(--sub); }
+  .err-item p { margin: 0; color: var(--ink); white-space: pre-wrap; }
+  button.mini { padding: 6px 14px; font-size: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+  .field label { font-size: 14px; color: var(--sub); }
+  .field input[type=text] { max-width: 260px; }
+  textarea { width: 100%; min-height: 96px; font: inherit; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
+  textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .fix-check { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; cursor: pointer; }
+  .fix-check input { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
+  .ck-sign .hint { margin: 8px 0 0; }
+
+  /* 비담임 점검 화면(A · B 점검 · 수정 확인) — 과목 카드마다 점검사항 · 오류 · 서명 */
+  .bd-card .who-sub { margin: 4px 0 0; }
+  .bd-checks { margin: 6px 0 0; }
+  .bd-checks .bd-head { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .bd-count { margin: 8px 0 0; font-weight: 700; color: var(--ink); }
+  .bd-guide-title { margin: 16px 0 0; font-size: 14px; font-weight: 700; color: var(--sub); }
+  .bd-guide { margin: 6px 0 0; padding: 0; list-style: none; }
+  .bd-guide li { padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink); white-space: pre-line; }
+  .bd-guide .head { border-top: 0; padding-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .bd-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--warn); font-size: 14px; font-weight: 700; }
+
+  /* 점검 화면 대항목 위의 나이스 출력 방법 */
+  .print-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 2px 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 13px; line-height: 1.5; }
+  .ph-label { flex: none; padding: 2px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+  .ph-path { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; color: var(--sub); }
+  .ph-path li + li::before { content: '›'; margin: 0 7px; color: var(--sub); opacity: .55; font-weight: 700; }
+  .ph-path li:nth-last-child(2) { color: var(--ink); font-weight: 700; }   /* 뽑을 항목 이름 */
+  .ph-opts { display: flex; gap: 6px; margin-left: auto; }
+  .ph-opt { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .ph-opt.no { background: var(--soft); color: var(--sub); }
+  .ph-opt.yes { background: var(--c3-bg); color: var(--c3-fg); }
+
+  /* 이름 칸 아래 접어 둔 짧은 안내(일정 · 꼭 알아 둘 것) */
+  #login { max-width: none; }   /* 이름 칸 카드도 다음 화면 카드들과 같은 가로 폭 */
+  .guide { margin-top: 20px; padding-top: 14px; border-top: 2px dashed var(--line); }
+  .guide summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+  .guide summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .guide h3 { font-size: 15px; margin: 16px 0 6px; color: var(--ink); }
+  .guide .sched { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+  .guide .sched th, .guide .sched td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .guide .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
+  .guide .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .guide .sched td { color: var(--sub); }
+  .officers { margin: 4px 0 12px 34px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px dashed var(--line); }
+  .officers .of-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .officers .sched { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+  .officers .sched th, .officers .sched td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  .officers .sched thead th { background: var(--soft); color: var(--ink); font-weight: 700; }
+  .officers .sched td { color: var(--ink); }
+  .officers .sched tbody th { color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .copy-chip { display: inline-flex; align-items: stretch; gap: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 0; margin: 2px 2px; vertical-align: middle; border-radius: 8px; border: 1px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; }
+  .copy-chip .cc-text { padding: 2px 8px; }
+  .copy-chip .cc-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+  .copy-chip:hover .cc-text { background: var(--accent-soft); }
+  .copy-chip.done { border-color: var(--c3-fg); background: var(--c3-bg); color: var(--c3-fg); }
+  .days .days-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .days .sched { min-width: 640px; }
+  .days .days-hint { display: none; }
+  @media (max-width: 700px) { .days .days-hint { display: block; } }
+  .days .sched th.term { text-align: center; background: var(--c4-bg); color: var(--c4-fg); }
+  .days .sched td.d { white-space: nowrap; }
+  .days .sched td.p { white-space: nowrap; color: var(--sub); }
+  .days .sched td.note { color: var(--c4-fg); font-size: 12px; font-weight: 700; }
+  .days .sched.topic { min-width: 0; }
+  .cb-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+  .cb-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; cursor: pointer; }
+  .cb-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .cb-grid { list-style: decimal; margin: 0; padding-left: 26px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 16px; font-size: 13px; color: var(--ink); }
+  .cb-grid li { white-space: nowrap; }
+  .cb-grid li.moved { color: var(--c4-fg); font-weight: 700; }
+  .cb-grid li.off { color: var(--sub); text-decoration: line-through; }
+  @media (max-width: 700px) { .cb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .days .topic-term { margin: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--c4-fg); }
+  .days .sched td.moved { color: var(--c4-fg); font-weight: 700; }
+  .days .sched td.t2, .days .sched th.term + th.term { border-left: 3px double var(--line); }
+  .officers .of-hint { margin: 6px 0 0; font-size: 12px; color: var(--sub); }
+  .officers .of-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
+  .officers .of-head .of-title { margin: 0; }
+  @media (max-width: 700px) { .officers { margin-left: 0; } }
+  .guide ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
+
+  /* 대문 오른쪽 QR: 어두운 화면에서도 찍히도록 늘 흰 바탕 · 검은 점 */
+  #hero { display: flex; gap: 24px; align-items: flex-start; justify-content: space-between; }
+  .qr { flex: none; margin: 4px 0 0; padding: 12px 12px 8px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-align: center; }
+  .qr svg { display: block; width: 128px; height: 128px; }
+  .qr figcaption { font-size: 12px; line-height: 1.4; color: #4a4238; margin-top: 4px; }
+  @media (max-width: 700px), (pointer: coarse) { .qr { display: none; } }
+  /* 입력 시 유의사항 (펼쳐 보는 상자, 앱 색에 맞춤) */
+  .tips { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--line); border-left: 6px solid var(--c4-fg); border-radius: 14px; background: var(--c4-bg); color: var(--ink); }
+  .tips summary { cursor: pointer; font-weight: 800; color: var(--ink); }
+  .tips h3 { font-size: 15px; margin: 14px 0 6px; color: var(--ink); }
+  .tips .sched { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; background: var(--card); }
+  .tips .sched th, .tips .sched td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; color: var(--ink); }
+  .tips .sched thead th { background: var(--soft); font-weight: 700; }
+  .tips ul { margin: 4px 0 0; padding-left: 20px; }
+  .tips li { color: var(--ink); }
+  .doc-link { display: inline-block; margin: -12px 0 24px; padding: 9px 20px; border-radius: 999px; border: 2px solid var(--accent); color: var(--accent); font-weight: 700; text-decoration: none; }
+  .doc-link:hover { background: var(--accent-soft); }
+  .doc-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="hero">
+    <div class="hero-text">
+      <span class="pill">선생님 점검</span>
+      <h1>2026학년도 학교생활기록부 점검</h1>
+      <p class="lead">이름을 입력하면 해야 할 점검과 서명이 나옵니다.</p>
+      <!-- 연수 자료 PDF(깃허브에 함께 올린 파일). 구글 안 화면에서도 열리게 전체 주소로 -->
+      <a class="doc-link" href="https://mhe0225-source.github.io/saenggibu-check/yeonsu-2026.pdf" target="_blank" rel="noopener">📄 연수 자료 보기 (PDF)</a>
+    </div>
+    <!-- 컴퓨터에서 열었을 때 휴대폰으로 옮겨 가는 QR(주소: 깃허브 선생님 화면). 휴대폰에서는 숨긴다 -->
+    <figure class="qr">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" role="img" aria-label="생기부 점검 주소 QR 코드"><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#000" d="M2 2.5h7m1 0h1m2 0h1m2 0h2m1 0h2m2 0h4m1 0h7m-33 1h1m5 0h1m2 0h2m6 0h1m1 0h1m4 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h4m2 0h1m2 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m1 0h2m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m3 0h3m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m1 0h1m4 0h1m2 0h1m1 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h3m4 0h4m2 0h2m-23 1h1m3 0h1m1 0h3m1 0h1m6 0h5m3 0h5m2 0h1m-33 1h1m1 0h3m2 0h4m2 0h4m1 0h1m3 0h4m3 0h2m-31 1h2m1 0h1m2 0h2m2 0h3m2 0h1m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m1 0h1m-32 1h1m3 0h1m3 0h2m1 0h2m1 0h2m1 0h3m1 0h1m1 0h1m1 0h2m4 0h2m-32 1h3m2 0h1m1 0h3m1 0h3m3 0h5m1 0h1m1 0h1m1 0h2m-30 1h4m1 0h1m1 0h1m2 0h1m1 0h2m2 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m-30 1h3m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h4m3 0h2m-31 1h1m1 0h3m5 0h3m3 0h1m1 0h3m1 0h4m1 0h1m-29 1h2m1 0h4m2 0h4m2 0h3m3 0h1m1 0h1m2 0h1m1 0h1m2 0h1m-28 1h2m1 0h3m3 0h6m4 0h3m3 0h3m-31 1h2m1 0h5m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m-28 1h4m3 0h1m1 0h1m3 0h2m3 0h2m1 0h3m1 0h1m3 0h2m-33 1h11m2 0h4m2 0h4m1 0h1m1 0h1m1 0h2m-30 1h3m4 0h2m1 0h1m1 0h1m1 0h1m3 0h4m1 0h3m1 0h1m2 0h2m-30 1h2m1 0h2m2 0h3m3 0h1m2 0h1m2 0h1m1 0h5m3 0h1m-29 1h2m4 0h2m1 0h1m2 0h4m2 0h1m1 0h3m5 0h1m-32 1h3m1 0h1m1 0h4m1 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h5m2 0h2m-25 1h3m1 0h2m1 0h2m1 0h1m2 0h2m1 0h1m3 0h1m1 0h2m-32 1h7m1 0h1m1 0h1m1 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-32 1h1m5 0h1m2 0h2m2 0h3m1 0h5m2 0h1m3 0h1m2 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h3m5 0h1m1 0h2m2 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m4 0h1m4 0h2m1 0h2m3 0h1m1 0h5m-31 1h1m1 0h3m1 0h1m6 0h1m2 0h2m2 0h1m1 0h3m1 0h3m-29 1h1m5 0h1m5 0h3m2 0h5m2 0h1m-25 1h7m1 0h2m1 0h1m1 0h5m2 0h6m6 0h1"/></svg>
+      <figcaption>휴대폰 카메라로 찍으면<br>휴대폰에서 열립니다</figcaption>
+    </figure>
+  </div>
+
+  <section class="card" id="login">
+    <h2>선생님 성함</h2>
+    <p class="small">성함을 입력해주세요.</p>
+    <div class="row">
+      <input type="text" id="name" placeholder="성함" autocomplete="off" aria-label="선생님 성함">
+      <button id="go">다음</button>
+    </div>
+    <div id="loginMsg" aria-live="polite"></div>
+    <details class="guide">
+      <summary>처음이세요? 점검 일정과 꼭 알아 둘 것</summary>
+      <h3>일정</h3>
+      <table class="sched">
+        <thead><tr><th scope="col">날짜</th><th scope="col">할 일</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">~12/23</th><td>입력 · 제출 서명, 전체 출력물 내기</td></tr>
+          <tr><th scope="row">12/24 ~ 28</th><td>앞반 담임 점검 · 비담임 A점검</td></tr>
+          <tr><th scope="row">12/29 ~ 30</th><td>뒷반 담임 점검 · 비담임 B점검</td></tr>
+          <tr><th scope="row">12/31</th><td>최종 수정 · 수정 확인 서명</td></tr>
+          <tr><th scope="row">1/4</th><td>점검한 출력물 전체 → 교무기획부</td></tr>
+        </tbody>
+      </table>
+      <h3>꼭 알아 둘 것</h3>
+      <ul>
+        <li>목록을 모두 체크해야 서명할 수 있어요</li>
+        <li>서명한 뒤 체크를 풀면 서명이 취소돼요</li>
+        <li>휴대폰으로 하면 손가락 서명이 편해요 (컴퓨터 화면 오른쪽 위 QR)</li>
+        <li>문의: 교무기획부</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card" id="confirm" hidden>
+    <h2 id="confirmQ"></h2>
+    <div class="row">
+      <button id="yes">네, 맞아요</button>
+      <button id="no" class="ghost">아니요, 다시 입력</button>
+    </div>
+    <div id="confirmMsg" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="choose" hidden>
+    <h2>같은 이름이 여러 분입니다</h2>
+    <p class="small">어느 분이신가요?</p>
+    <div class="choice-list" id="choices"></div>
+    <div class="row"><button id="back" class="ghost">다시 입력</button></div>
+    <div id="chooseMsg" aria-live="polite"></div>
+  </section>
+
+  <div id="app" hidden>
+    <p class="who-line"><strong id="who"></strong> 선생님, 안녕하세요.</p>
+    <p class="small" id="progressText"></p>
+    <div class="bar" aria-hidden="true"><span id="progressBar" style="width:0"></span></div>
+    <div id="notice" aria-live="polite"></div>
+    <div id="todos"></div>
+    <div class="row"><button id="other" class="ghost">다른 선생님으로 들어가기</button></div>
+  </div>
+
+  <div id="check" hidden>
+    <div class="ck-top"><button id="ckBack" class="ghost mini">← 할 일 목록</button></div>
+    <span class="pill" id="ckStage"></span>
+    <h1 class="ck-title" id="ckTitle"></h1>
+    <p class="small" id="ckWhen"></p>
+    <div class="note" id="ckGuide"></div>
+    <p class="who-line" id="ckProgressText"></p>
+    <div class="bar" aria-hidden="true"><span id="ckBar" style="width:0"></span></div>
+    <p class="small ck-save" id="ckSave" aria-live="polite"></p>
+    <div id="ckErr" aria-live="polite"></div>
+    <div class="cats" id="ckCats"></div>
+    <div id="ckSections"></div>
+    <section class="card ck-sign" id="ckSign"></section>
+  </div>
+
+  <div id="bidam" hidden>
+    <div class="ck-top"><button id="bdBack" class="ghost mini">← 할 일 목록</button></div>
+    <span class="pill" id="bdStage"></span>
+    <h1 class="ck-title" id="bdTitle"></h1>
+    <p class="small" id="bdWhen"></p>
+    <div class="note" id="bdGuide"></div>
+    <div id="bdMsg" aria-live="polite"></div>
+    <div id="bdList"></div>
+  </div>
+
+  <!-- 입력 시 유의사항: tipsBox() 로 특기사항 대항목 · 제출 · A · B 점검 체크리스트마다 넣는다 -->
+  <template id="tipsTpl">
+    <details class="tips">
+      <summary>★ 입력 시 유의사항 — 학생 관점 표현 쓰지 않기</summary>
+      <h3>학생 관점의 서술 표현 지양</h3>
+      <table class="sched">
+        <thead><tr><th scope="col">지양 표현</th><th scope="col">대체 표현</th></tr></thead>
+        <tbody>
+          <tr><td>~을 느낌</td><td>~을 기록함. ~을 작성함.</td></tr>
+          <tr><td>~을 깨달음</td><td>~에 대해 발표함.</td></tr>
+          <tr><td>~라고 생각함</td><td>~에 대해 의견을 공유함.</td></tr>
+          <tr><td>~을 알게 됨</td><td>~을 이해하여 표현함.</td></tr>
+          <tr><td>~하기로 다짐함</td><td>~한 모습이 돋보임.</td></tr>
+          <tr><td>~에 관심을 갖게 됨</td><td>~에 대해 탐구하고 설명함.</td></tr>
+          <tr><td>~을 반성함</td><td>~을 기록함. ~을 작성함.</td></tr>
+        </tbody>
+      </table>
+      <h3>그 밖의 대체 표현</h3>
+      <ul>
+        <li>~을 기준으로 분류함.</li>
+        <li>~으로 학생들의 공감을 끌어냄.</li>
+        <li>~하여 학생들에게 좋은 반응을 얻음.</li>
+        <li>~하는 능력이 뛰어남.</li>
+      </ul>
+    </details>
+  </template>
+</main>
+
+<script>
+// google.script.run 대신: 웹앱 주소로 {fn, args} 를 보내고 답을 받는다. 쿠키를 보내지 않아 구글 계정과 상관없이 열린다.
+(function () {
+  if (window.google && window.google.script) return;
+  var API = "https://script.google.com/macros/s/AKfycbxdndOSCw3ARRFd6cfqqwVuH5WqYtI6ihLoIqucpdmQQ93o8VwEGheSo50H3hbR0vOR/exec";
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, fn) {
+      if (fn === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (fn === 'withFailureHandler') return function (f) { return runner(ok, f); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        var bad = function (msg) { if (fail) fail(new Error(msg)); else console.error(msg); };
+        fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit' })
+          .then(function (r) { return r.json(); })
+          .then(function (r) { if (r.error !== undefined) bad(r.error); else if (ok) ok(r.ok); },
+                function () { bad('인터넷 연결을 확인한 뒤 다시 해 주세요'); });
+      };
+    } });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script>
+<script>
+// 입력 시 유의사항 상자(접힌 채로). 특기사항을 쓰는 곳마다 하나씩 붙인다.
+function tipsBox() { return document.importNode(document.getElementById('tipsTpl').content, true); }
+// 특기사항을 쓰는 대항목인가(창체 · 세특 · 자유학기 · 행특)
+function isNarrative(head) { return /창의적체험|세부능력|자유학기|행동특성|동아리|스포츠/.test(String(head)); }
+var ME = '';
+var openPad = null; // 지금 열려 있는 서명 칸 { close() }
+var OPEN_CARDS = {}; // 할 일 목록에서 펼쳐 둔 칸(할 일 id → true)
+var notice = '';
+var UNSIGN_ASK = '이미 서명하셨습니다. 체크를 풀면 서명이 취소되고, 다시 모두 체크한 뒤 서명해야 합니다. 체크를 풀까요?';
+var UNSIGNED_MSG = '체크를 풀어 서명이 취소됐습니다. 다시 모두 체크한 뒤 서명해 주세요.';
+var UNFIX_ASK = '이미 서명하셨습니다. «수정했어요» 를 풀면 서명이 취소되고, 다시 모두 고친 뒤 서명해야 합니다. 풀까요?';
+var UNFIXED_MSG = '«수정했어요» 를 풀어 서명이 취소됐습니다. 모두 고친 뒤 다시 서명해 주세요(같은 과목을 쓴 다른 선생님의 서명도 함께 취소됩니다).';
+var CK = null;      // 지금 열려 있는 점검 화면 { data, queue, inflight, timer, chips, signBtn, signHint }
+var BD = null;      // 지금 열려 있는 비담임 점검 화면(A · B 점검 · 수정 확인)의 데이터
+
+function $(id) { return document.getElementById(id); }
+function make(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function errText(e) { return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, ''); }
+function showOnly(id) {
+  ['login', 'confirm', 'choose', 'app', 'check', 'bidam'].forEach(function (x) { $(x).hidden = (x !== id); });
+  $('hero').hidden = (id === 'check' || id === 'bidam'); // 점검 화면에서는 큰 제목을 숨겨 문장이 먼저 보이게 한다
+}
+function say(boxId, text) {
+  var box = $(boxId); box.innerHTML = '';
+  if (text) box.appendChild(make('div', 'msg bad', text));
+}
+
+// ───────────── 이름 → «맞으신가요?» → 내 할 일
+
+$('go').onclick = find;
+$('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') find(); });
+$('no').onclick = restart;
+$('back').onclick = restart;
+$('other').onclick = restart;
+
+function restart() {
+  ME = ''; notice = ''; openPad = null; CK = null; BD = null; OPEN_CARDS = {};
+  $('name').value = '';
+  say('loginMsg', ''); say('confirmMsg', ''); say('chooseMsg', '');
+  showOnly('login');
+  $('name').focus();
+}
+
+function find() {
+  var name = $('name').value.trim();
+  say('loginMsg', '');
+  if (!name) return;
+  $('go').disabled = true;
+  google.script.run
+    .withSuccessHandler(function (r) {
+      $('go').disabled = false;
+      if (r.labels.length === 1) askConfirm(r.labels[0]);
+      else askChoose(r.labels);
+    })
+    .withFailureHandler(function (e) { $('go').disabled = false; say('loginMsg', errText(e)); })
+    .teacherFind(name);
+}
+
+function askConfirm(label) {
+  var q = $('confirmQ'); q.innerHTML = '';
+  q.appendChild(make('strong', '', label));
+  q.appendChild(document.createTextNode(' 선생님 맞으신가요?'));
+  $('yes').onclick = function () { enter(label, 'confirmMsg', $('yes')); };
+  say('confirmMsg', '');
+  showOnly('confirm');
+  $('yes').focus();
+}
+
+function askChoose(labels) {
+  var box = $('choices'); box.innerHTML = '';
+  labels.forEach(function (label) {
+    var b = make('button', 'ghost', label);
+    b.onclick = function () { enter(label, 'chooseMsg', b); };
+    box.appendChild(b);
+  });
+  say('chooseMsg', '');
+  showOnly('choose');
+}
+
+function enter(label, msgBox, btn) {
+  btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(function (r) { btn.disabled = false; ME = label; notice = ''; render(r); })
+    .withFailureHandler(function (e) { btn.disabled = false; say(msgBox, errText(e)); })
+    .teacherHome(label);
+}
+
+// ───────────── 할 일 목록
+
+function when(todo) { return todo.when ? '기간 ' + todo.when : '기간은 아직 정해지지 않았습니다'; }
+function stamp(s) { return String(s).slice(5, 16).replace('-', '/'); } // 2026-12-01 09:30:00 → 12/01 09:30
+
+function render(data) {
+  CK = null; BD = null;
+  showOnly('app');
+  $('who').textContent = data.me;
+  var todos = data.todos;
+  var done = todos.filter(function (t) { return t.signed; }).length;
+  $('progressText').textContent = todos.length
+    ? '할 일 ' + todos.length + '개 중 ' + done + '개에 서명했습니다.'
+    : '';
+  $('progressBar').style.width = todos.length ? Math.round(done * 100 / todos.length) + '%' : '0';
+  var nb = $('notice'); nb.innerHTML = '';
+  if (notice) nb.appendChild(make('div', 'msg ok', notice));
+
+  var box = $('todos'); box.innerHTML = '';
+  openPad = null;
+  if (!todos.length) {
+    var empty = make('section', 'card');
+    empty.appendChild(make('h2', '', '아직 맡은 할 일이 없습니다'));
+    empty.appendChild(make('p', 'small', '담당자가 학급과 비담임 봉투를 정하면 여기에 나타납니다. 이름이 맞는데도 계속 비어 있으면 담당자에게 알려 주세요.'));
+    box.appendChild(empty);
+    return;
+  }
+  var lastGroup = '';
+  todos.forEach(function (todo) {
+    if (todo.group !== lastGroup) { box.appendChild(make('h2', 'group-title', todo.group)); lastGroup = todo.group; }
+    box.appendChild(card(todo));
+  });
+}
+
+function card(todo) {
+  // 제출은 초록, 우리 반(입력 · 최종 수정)은 보라, 나머지 점검(앞반 · 뒷반 · A · B · 수정 확인)은 파랑
+  var isSubmit = todo.stage === '제출';
+  var isOwn = todo.stage === '입력-담임' || todo.stage === '3차-담임';
+  var c = make('section', 'card todo ' + (isSubmit ? 'phase-submit' : isOwn ? 'phase-own' : 'phase-check'));
+  var head = make('div', 'card-head');
+  head.appendChild(make('span', 'phase-pill', isSubmit ? '제출' : '점검'));
+  if (isSubmit && todo.subjectKind) head.appendChild(make('span', 'kind-tag', todo.subjectKind === '교과' ? '과세특' : todo.subjectKind));
+  head.appendChild(make('h2', '', todo.title));
+  var chipText = todo.progress
+    ? '서명 ' + todo.progress.done + '/' + todo.progress.total + '과목'
+    : (todo.signed ? '서명함 · ' + stamp(todo.signedAt) : '서명 전');
+  head.appendChild(make('span', 'chip' + (todo.signed ? '' : ' empty'), chipText));
+  c.appendChild(head);
+  c.appendChild(make('p', 'small', todo.sub));
+  c.appendChild(make('p', 'when', when(todo)));
+  if (todo.signed && todo.signImg) {
+    var img = make('img', 'sig-thumb');
+    img.src = todo.signImg; img.alt = '내 서명';
+    c.appendChild(img);
+  }
+  var row = make('div', 'row');
+  if (todo.kind === '담임') {
+    // 담임 점검은 점검 화면에서 문장을 확인한 뒤 거기서 서명한다
+    var go = make('button', todo.signed ? 'ghost' : '', todo.signed ? '점검 보기' : '점검하기');
+    go.onclick = function () { openCheck(todo, go); };
+    row.appendChild(go);
+    c.appendChild(row);
+    return c;
+  }
+  if (todo.stage === 'A점검' || todo.stage === 'B점검' || todo.stage === '수정확인') {
+    // A · B 점검과 수정 확인은 과목마다 서명하므로, 점검 화면을 열어 거기서 한다
+    var isFix = todo.stage === '수정확인';
+    var go2 = make('button', todo.signed ? 'ghost' : '', isFix ? (todo.signed ? '수정 보기' : '수정하기') : (todo.signed ? '점검 보기' : '점검하기'));
+    go2.onclick = function () { openBidam(todo, go2); };
+    row.appendChild(go2);
+    c.appendChild(row);
+    return c;
+  }
+  var b = make('button', todo.signed ? 'ghost' : '', todo.signed ? '다시 서명' : '서명하기');
+  row.appendChild(b);
+  c.appendChild(row);
+  var holder = make('div'); c.appendChild(holder);
+  // 여러 칸을 함께 펼쳐 둘 수 있다. 펼친 칸은 목록을 새로 그려도(다른 칸 서명 저장 등) 다시 펼쳐 둔다.
+  var openIt = function () { holder.appendChild(todo.stage === '제출' ? submitPanel(todo, holder) : signPanel(todo, holder)); };
+  b.onclick = function () {
+    if (holder.firstChild) { holder.innerHTML = ''; delete OPEN_CARDS[todo.id]; return; }
+    OPEN_CARDS[todo.id] = true;
+    openIt();
+  };
+  if (OPEN_CARDS[todo.id]) openIt();
+  return c;
+}
+
+// 제출 서명: 입력사항(점검사항)을 모두 체크해야 서명 칸이 나타난다
+function submitPanel(todo, holder) {
+  var wrap = make('div', 'panel');
+  wrap.appendChild(make('p', 'small', '입력사항을 불러오는 중…'));
+  google.script.run
+    .withSuccessHandler(function (c) {
+      wrap.innerHTML = '';
+      var padBox = make('div');
+      var shown = false;
+      function onState(all, saved) {
+        if (all && saved) {
+          if (!shown) { padBox.innerHTML = ''; padBox.appendChild(signPanel(todo, holder)); shown = true; }
+        } else {
+          shown = false; padBox.innerHTML = '';
+          padBox.appendChild(make('p', 'bd-warn', '입력사항을 모두 체크하면 서명 칸이 나타납니다.'));
+        }
+      }
+      if (c.total) {
+        wrap.appendChild(make('p', 'bd-guide-title', '입력사항 — 내가 쓴 내용을 확인하고 체크해 주세요'));
+        var cl = checklistBox(todo.id, c, true, onState, {
+          subject: todo.title.replace(/^제출\s*·\s*/, ''),
+          signed: function () { return todo.signed; },
+          asked: function () { todo.signed = false; },
+          onUnsigned: function () {
+            todo.signed = false;
+            google.script.run
+              .withSuccessHandler(function (r) { notice = '«' + todo.title + '» ' + UNSIGNED_MSG; render(r); })
+              .teacherHome(ME);
+          }
+        });
+        wrap.appendChild(cl.el);
+        wrap.appendChild(padBox);
+        cl.update();
+      } else {
+        wrap.appendChild(tipsBox());
+        wrap.appendChild(padBox);
+        shown = true; padBox.appendChild(signPanel(todo, holder));
+      }
+    })
+    .withFailureHandler(function (e) {
+      wrap.innerHTML = '';
+      wrap.appendChild(make('div', 'msg bad', errText(e)));
+    })
+    .teacherOpenChecklist(ME, todo.id);
+  return wrap;
+}
+
+// ───────────── 점검 화면 (문장 체크 · 오류 적기 · 오류 고침)
+
+var STAGE_NAME = { '입력-담임': '입력', '1차-앞반': '1차 점검 · 앞반', '2차-뒷반': '2차 점검 · 뒷반', '3차-담임': '3차 · 최종 수정' };
+var GUIDE = {
+  // title: 굵은 첫 줄, items: 짧은 줄 목록(«…» 안은 굵게)
+  self: { title: '우리 반 점검표', items: ['확인한 문장마다 체크해 주세요.', '오·탈자와 맞춤법은 기본으로 확인합니다.', '모든 문장은 «~함. ~음.» 으로 끝나야 합니다.'] },
+  cross: { title: '앞반 · 뒷반 점검', items: ['맞는 문장은 체크해 주세요.', '문제가 있는 항목은 «오류 적기» 로 적어 주세요.', '오류를 적은 항목은 체크하지 않아도 서명할 수 있습니다.'] },
+  fix: { title: '최종 수정', items: ['앞반 · 뒷반 선생님이 적은 오류입니다.', '나이스에서 고친 뒤 «수정했어요» 를 눌러 주세요.', '모두 고치면 서명할 수 있습니다.'] }
+};
+
+// 안내 상자: 굵은 제목 한 줄 + 점 목록. «…» 로 감싼 말은 굵게 보여 준다.
+function fillGuide(el, g) {
+  el.innerHTML = '';
+  el.appendChild(make('p', 'note-title', g.title));
+  var ul = make('ul', 'note-list');
+  g.items.forEach(function (t) {
+    var li = make('li');
+    t.split(/(«[^»]*»)/).forEach(function (part) {
+      if (!part) return;
+      if (/^«.*»$/.test(part)) li.appendChild(make('strong', '', part.slice(1, -1)));
+      else li.appendChild(document.createTextNode(part));
+    });
+    ul.appendChild(li);
+  });
+  el.appendChild(ul);
+}
+
+function toneOf(no) { return ((no - 1) % 6) + 1; }
+
+function openCheck(todo, btn) {
+  if (btn) btn.disabled = true;
+  var nb = $('notice'); nb.innerHTML = '';
+  google.script.run
+    .withSuccessHandler(function (d) {
+      if (btn) btn.disabled = false;
+      CK = { data: d, queue: {}, inflight: false, timer: null, chips: {}, signBtn: null, signHint: null };
+      renderCheck();
+      showOnly('check');
+      window.scrollTo(0, 0);
+    })
+    .withFailureHandler(function (e) {
+      if (btn) btn.disabled = false;
+      nb.appendChild(make('div', 'msg bad', errText(e)));
+    })
+    .teacherOpenTask(ME, todo.id);
+}
+
+$('ckBack').onclick = function () {
+  var btn = $('ckBack'); btn.disabled = true;
+  whenIdle(function () {
+    google.script.run
+      .withSuccessHandler(function (r) { btn.disabled = false; notice = ''; render(r); window.scrollTo(0, 0); })
+      .withFailureHandler(function (e) { btn.disabled = false; ckError(errText(e)); })
+      .teacherHome(ME);
+  });
+};
+
+function ckError(text) {
+  var box = $('ckErr'); box.innerHTML = '';
+  if (text) box.appendChild(make('div', 'msg bad', text));
+}
+
+function renderCheck() {
+  var d = CK.data, t = d.task;
+  var y = window.scrollY;
+  openPad = null;
+  $('ckStage').textContent = STAGE_NAME[t.stage] || t.stage;
+  $('ckTitle').textContent = t.title;
+  $('ckWhen').textContent = when(t);
+  fillGuide($('ckGuide'), GUIDE[d.mode]);
+  ckError('');
+  CK.chips = {};
+  renderCats();                       // 위쪽 칩을 먼저 만들어야 아래 카드가 자기 칩에 연결된다
+  var sec = $('ckSections'); sec.innerHTML = '';
+  if (d.mode === 'fix') renderFix(sec); else renderSections(sec);
+  renderSignCard();
+  updateCounts();
+  window.scrollTo(0, y);
+}
+
+// 한 항목(대항목)의 점검 현황. 오류를 적은 항목은 체크 대신 «처리됨» 으로 센다.
+function headHasError(name) {
+  return CK.data.errors.some(function (e) { return e.head === name; });
+}
+function secCounts(sec) {
+  var total = 0, done = 0;
+  sec.items.forEach(function (it) {
+    if (it.owner !== '담임') return;
+    total++;
+    if (CK.data.checked[it.id] || (CK.data.mode === 'cross' && headHasError(sec.name))) done++;
+  });
+  return { total: total, done: done };
+}
+function overall() {
+  var d = CK.data;
+  if (d.mode === 'fix') {
+    var open = d.errors.filter(function (e) { return e.status === '미처리'; }).length;
+    var wait = d.ready && d.ready.waiting && d.ready.waiting.length;   // 1차 · 2차 점검이 아직이면 서명 못 함(서버가 알려 준다)
+    return { total: d.errors.length, done: d.errors.length - open, ok: open === 0 && !wait, empty: false, wait: !!wait };
+  }
+  var total = 0, done = 0;
+  d.sections.forEach(function (s) { var c = secCounts(s); total += c.total; done += c.done; });
+  return { total: total, done: done, ok: total > 0 && done === total, empty: total === 0 };
+}
+
+function renderCats() {
+  var box = $('ckCats'); box.innerHTML = '';
+  if (CK.data.mode === 'fix') return;
+  CK.data.sections.forEach(function (sec) {
+    var b = make('button', 'cat t' + toneOf(sec.no));
+    b.type = 'button';
+    b.appendChild(document.createTextNode(sec.name));
+    var n = make('span', 'n'); b.appendChild(n);
+    b.onclick = function () { var el = $('ckSec-' + sec.no); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    CK.chips[sec.no] = { cat: b, n: n };
+    box.appendChild(b);
+  });
+}
+
+// 체크를 누를 때마다 다시 그리지 않고 숫자 · 표시만 고친다(열어 둔 오류 칸이 닫히지 않게)
+function updateCounts() {
+  var d = CK.data;
+  var o = overall();
+  if (d.mode === 'fix') {
+    $('ckProgressText').textContent = d.errors.length ? '고칠 오류 ' + d.errors.length + '개 중 ' + o.done + '개를 고쳤습니다.' : '오류 항목이 없습니다.';
+  } else if (o.empty) {
+    $('ckProgressText').textContent = '이 학년의 점검 문장이 아직 없습니다. 담당자에게 알려 주세요.';
+  } else {
+    $('ckProgressText').textContent = '점검할 문장 ' + o.total + '개 중 ' + o.done + '개를 확인했습니다.';
+  }
+  var pct = d.mode === 'fix' ? (d.errors.length ? Math.round(o.done * 100 / d.errors.length) : 100) : (o.total ? Math.round(o.done * 100 / o.total) : 0);
+  $('ckBar').style.width = pct + '%';
+  d.sections.forEach(function (sec) {
+    var c = secCounts(sec);
+    var chip = CK.chips[sec.no];
+    if (!chip) return;
+    chip.n.textContent = c.total ? c.done + '/' + c.total : '비담임';
+    chip.cat.className = 'cat t' + toneOf(sec.no) + (c.total && c.done === c.total ? ' done' : '');
+    if (chip.head) {
+      chip.head.textContent = c.total ? c.done + '/' + c.total : (sec.items.some(function (i) { return i.owner === '비담임'; }) ? '비담임 점검' : '나이스 점검');
+      chip.head.className = 'chip' + (c.total && c.done === c.total ? '' : ' empty');
+    }
+  });
+  if (CK.signBtn) {
+    CK.signBtn.disabled = !o.ok;
+    if (!o.ok && CK.signHolder && CK.signHolder.firstChild) { CK.signHolder.innerHTML = ''; openPad = null; }   // 열려 있던 서명 칸도 바로 닫는다
+    CK.signHint.textContent = o.ok
+      ? '점검을 마쳤습니다. 서명해 주세요.'
+      : (d.mode === 'fix' ? (o.wait ? d.ready.message + '.' : '고치지 않은 오류가 있습니다. 모두 고친 뒤 서명할 수 있습니다.') : (o.empty ? '' : '남은 문장 ' + (o.total - o.done) + '개를 확인하면 서명할 수 있습니다.'));
+  }
+}
+
+// 문장 하나의 체크를 풀어도 점검을 마친 상태인가(오류를 적은 대항목은 체크 없이도 통과)
+function okWithout(id) {
+  var had = CK.data.checked[id];
+  delete CK.data.checked[id];
+  var ok = overall().ok;
+  if (had) CK.data.checked[id] = true;
+  return ok;
+}
+
+// ───────────── 창체 활동일 (연수 자료 최종본 6 · 8쪽). [학기, 일자, 학년(전=전학년 / '12'=1·2학년 / '3'), 교시, 활동 내용]
+var ACT_DAYS = {
+  '자율': { title: '2026학년도 자율·자치 활동일', rows: [
+    [1, '2026.03.03.(화)', '1', '1교시', '입학식'],
+    [1, '2026.03.03.(화)', '23', '1교시', '시업식'],
+    [1, '2026.03.11.(수)', '전', '1교시', '1학기학급정부회장선출'],
+    [1, '2026.03.11.(수)', '전', '2교시', '학급회의'],
+    [1, '2026.03.11.(수)', '전', '3교시', '학교폭력예방 및 인권교육'],
+    [1, '2026.03.11.(수)', '전', '4교시', '사회정서교육(생명존중교육)'],
+    [1, '2026.03.30.(월)', '12', '1,2교시', '봉사활동소양교육'],
+    [1, '2026.03.30.(월)', '3', '1,2교시', '※ 봉사활동 소양교육은 3학년은 봉사활동 실적으로 입력 (자율 X)', 'note'],
+    [1, '2026.03.30.(월)', '전', '3교시', '성폭력예방교육'],
+    [1, '2026.05.06.(수)', '1', '3교시', '흡연예방교육'],
+    [1, '2026.05.06.(수)', '1', '4교시', '학급회의'],
+    [1, '2026.05.06.(수)', '2', '1교시', '학급회의'],
+    [1, '2026.05.06.(수)', '2', '2교시', '흡연예방교육'],
+    [1, '2026.05.06.(수)', '3', '1교시', '장애이해교육'],
+    [1, '2026.05.06.(수)', '3', '2교시', '지능정보서비스교육'],
+    [1, '2026.05.06.(수)', '3', '3교시', '학급회의'],
+    [1, '2026.05.06.(수)', '3', '4교시', '흡연예방교육'],
+    [1, '2026.05.07.(목)', '12', '1교시', '장애이해교육'],
+    [1, '2026.05.07.(목)', '12', '2교시', '지능정보서비스교육'],
+    [1, '2026.06.04.(목)', '전', '3교시', '학교폭력예방 및 인권교육'],
+    [1, '2026.06.04.(목)', '전', '4교시', '심폐소생술교육'],
+    [1, '2026.07.20.(월)', '전', '4교시', '2학기학급정부회장선출'],
+    [1, '2026.07.21.(화)', '전', '1교시', '방학식'],
+    [2, '2026.08.18.(화)', '전', '1교시', '학급회의'],
+    [2, '2026.08.18.(화)', '전', '2교시', '약물오남용예방교육'],
+    [2, '2026.08.18.(화)', '전', '3,4교시', '학교폭력예방 및 인권교육'],
+    [2, '2026.10.06.(화)', '전', '1교시', '장애이해교육'],
+    [2, '2026.10.06.(화)', '전', '2교시', '아동학대 및 가정폭력 예방교육'],
+    [2, '2026.10.06.(화)', '전', '3교시', '성매매예방교육'],
+    [2, '2026.10.06.(화)', '전', '4교시', '지능정보서비스교육'],
+    [2, '2026.12.31.(목)', '전', '1,2교시', '전교회장단선출'],
+    [2, '2027.01.07.(목)', '12', '1교시', '종업식'],
+    [2, '2027.01.07.(목)', '3', '1교시', '졸업식']
+  ] },
+  '동아리': { title: '2026학년도 창체 동아리 활동일', rows: [
+    [1, '2026.03.11.(수)', '전', '5,6교시', '동아리활동 조직 및 배정'],
+    [1, '2026.03.30.(월)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [1, '2026.05.06.(수)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [1, '2026.06.04.(목)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [1, '2026.07.20.(월)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [2, '2026.08.31.(월)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [2, '2026.09.18.(금)', '전', '1-5교시', '축제 한마당'],
+    [2, '2026.10.06.(화)', '전', '5,6,7교시', '부서별 동아리활동'],
+    [2, '2026.11.18.(수)', '전', '1,2,3교시', '부서별 동아리활동'],
+    [2, '2026.12.31.(목)', '전', '3,4,5교시', '부서별 동아리활동']
+  ] },
+  '진로': { title: '2026학년도 창체 진로활동일', rows: [
+    [1, '2026.03.30.(월)', '전', '4교시', '표준화 검사'],
+    [1, '2026.05.06.(수)', '1', '1,2교시', '표준화검사교육'],
+    [1, '2026.05.06.(수)', '2', '3,4교시', '표준화검사교육'],
+    [1, '2026.05.07.(목)', '3', '1,2교시', '표준화검사교육'],
+    [1, '2026.06.04.(목)', '전', '1,2교시', '진로교육'],
+    [2, '2026.09.11.(금)', '전', '1-6교시', '진로 찾기의 날']
+  ] }
+};
+
+function gradeOfTarget(key) { var g = parseInt(String(key).split('-')[0], 10); return g >= 1 && g <= 3 ? g : 0; }
+
+function actFits(code, grade) {
+  if (code === '전' || !grade) return true;
+  return code.indexOf(String(grade)) >= 0;   // '12' = 1·2학년, '23' = 2·3학년
+}
+
+// 활동일 표: [1학기 일시 | 교시 | 활동 내용 | 2학기 일시 | 교시 | 활동 내용]. grade 가 있으면 그 학년 것만.
+function dayTable(kind, grade) {
+  var def = ACT_DAYS[kind];
+  var box = make('div', 'officers days');
+  box.appendChild(make('p', 'of-title', def.title + (grade ? ' (' + grade + '학년)' : '') + ' — 특기사항 작성 시 참고'));
+  var terms = [1, 2].map(function (t) { return def.rows.filter(function (r) { return r[0] === t && actFits(r[2], grade); }); });
+  var wrap = make('div', 'days-wrap');
+  var t = make('table', 'sched');
+  var thead = make('thead');
+  var h1 = make('tr');
+  ['1학기', '2학기'].forEach(function (s) { var th = make('th', 'term', s); th.colSpan = 3; th.scope = 'colgroup'; h1.appendChild(th); });
+  var h2 = make('tr');
+  for (var k = 0; k < 2; k++) ['일시', '교시', '활동 내용'].forEach(function (s) { var th = make('th', '', s); th.scope = 'col'; h2.appendChild(th); });
+  thead.appendChild(h1); thead.appendChild(h2); t.appendChild(thead);
+  var tb = make('tbody');
+  var n = Math.max(terms[0].length, terms[1].length);
+  for (var i = 0; i < n; i++) {
+    var tr = make('tr');
+    terms.forEach(function (list, ti) {
+      var r = list[i];
+      var sameDay = r && i > 0 && list[i - 1] && list[i - 1][1] === r[1];   // 같은 날은 날짜를 한 번만
+      var d = make('td', 'd' + (ti === 1 ? ' t2' : ''), r ? (sameDay ? '' : r[1]) : '');
+      tr.appendChild(d);
+      tr.appendChild(make('td', 'p', r ? r[3] : ''));
+      tr.appendChild(make('td', r && r[5] === 'note' ? 'note' : '', r ? r[4] : ''));   // note: 안내 줄(활동 아님)
+    });
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+  box.appendChild(make('p', 'of-hint days-hint', '← 표를 옆으로 밀면 2학기가 보입니다'));
+  return box;
+}
+
+// 창체 문장 중 각 활동의 첫 문장(«특기사항 입력/작성 여부») 아래에 활동일 표를 붙인다
+// 자유학기 주제선택 수업일(«2026 1학년 자유학기 주제선택 운영 정리», «주제선택 2기 이수시간 등록» 안내문)
+// 화 · 목 3~4교시(1회 2시간). 1~5반은 화 A · 목 B, 6~10반은 화 B · 목 A 묶음.
+var TOPIC_TERMS = [
+  { name: '1기', range: '8/18 ~ 10/22',
+    tue: ['8/25', '9/1', '9/8', '9/15', '9/22', '9/29', '10/13', '10/20'], tueH: '8회 16시간',
+    thu: ['8/20', '8/27', '9/3', '9/10', '9/17', '10/1', '10/8', '10/15', '10/22'], thuH: '9회 18시간',
+    offTue: '수업 없음: 8/18(개학 · 창체의 날), 10/6(창체의 날)', offThu: '수업 없음: 9/24(추석 연휴)' },
+  { name: '2기', range: '10/27 ~ 1/5',
+    tue: ['10/27', '11/3', '11/10', '11/24', '12/1', '12/8', '12/22', '12/29', '1/5'], tueH: '9회 18시간',
+    thu: ['11/5', '11/12', '11/17(화)', '11/26', '12/3', '12/10', '12/17', '12/24'], thuH: '8회 16시간',
+    offTue: '수업 없음: 11/17(목요일 시간표 운영), 12/15(기말고사). 1/5는 강사가 출근하지 않아 직강 · 코티칭 선생님이 만족도 조사를 진행합니다.',
+    offThu: '11/17(화)은 목요일 시간표로 운영해 목요일반 수업입니다. 수업 없음: 10/29(기말고사), 11/19(수능 재량휴업일), 12/31(전교회장 선거 · 동아리).' }
+];
+function topicTable(day) {   // day: 'tue' | 'thu' — 그 요일반만 보여 준다
+  var box = make('div', 'officers days');
+  var dayName = day === 'tue' ? '화요일반' : '목요일반';
+  box.appendChild(make('p', 'of-title', '주제선택 ' + dayName + ' 수업일 (3~4교시, 1기 + 2기 = 34시간)'));
+  TOPIC_TERMS.forEach(function (tm) {
+    box.appendChild(make('p', 'topic-term', tm.name + ' (' + tm.range + ') · ' + (day === 'tue' ? tm.tueH : tm.thuH)));
+    var list = day === 'tue' ? tm.tue : tm.thu;
+    var t = make('table', 'sched topic');
+    var hr = make('tr');
+    ['회', '날짜'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+    var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+    var tb = make('tbody');
+    list.forEach(function (dt, i) {
+      var tr = make('tr');
+      tr.appendChild(make('td', 'p', String(i + 1)));
+      tr.appendChild(make('td', 'd' + (/\(화\)/.test(dt) && day === 'thu' ? ' moved' : ''), dt));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); box.appendChild(t);
+    box.appendChild(make('p', 'of-hint', day === 'tue' ? tm.offTue : tm.offThu));
+  });
+  return box;
+}
+
+// 자유학기 진로탐색 B(코티칭) 반별 수업일(필요자료 «진로탐색 B 코티칭 이수시간» 표). 1회 1시간.
+var CAREER_B = {
+  mon: ['8/24 (월)', '8/31 (월)', '9/7 (월)', '9/14 (월)', '9/21 (월)', '9/28 (월)', '10/12 (월)', '10/19 (월)', '10/26 (월)', '11/2 (월)', '11/9 (월)', '11/16 (월)', '11/30 (월)', '12/7 (월)', '12/21 (월)', '1/4 (월)'],
+  fri: ['8/21 (금)', '8/28 (금)', '9/4 (금)', '9/9 (수)', '9/23 (수)', '10/2 (금)', '10/16 (금)', '10/23 (금)', '11/6 (금)', '11/13 (금)', '11/23 (월)', '11/27 (금)', '12/4 (금)', '12/11 (금)', '12/18 (금)', '12/28 (월)'],
+  // 반: [요일 묶음, 교시, 빠진 날]
+  cls: { 1: ['mon', '월 1교시'], 2: ['fri', '금 2교시'], 3: ['fri', '금 1교시'], 4: ['mon', '월 4교시'], 5: ['mon', '월 2교시'],
+         6: ['mon', '월 3교시'], 7: ['mon', '월 5교시', '8/31 (월)'], 8: ['fri', '금 4교시'], 9: ['fri', '금 3교시'], 10: ['fri', '금 5교시'] }
+};
+function subjectDays(name) {
+  var n = String(name || '').replace(/\s/g, '');
+  if (/^화주제/.test(n)) return topicTable('tue');
+  if (/^목주제/.test(n)) return topicTable('thu');
+  var m = /진로탐색B(\d+)반~(\d+)반/i.exec(n);
+  if (m) return careerBTable(Number(m[1]), Number(m[2]));
+  return null;
+}
+function careerBTable(from, to) {   // from~to 반만 단추로
+  var box = make('div', 'officers days');
+  box.appendChild(make('p', 'of-title', '진로탐색 B (코티칭) 반별 수업일 — 1회 1시간'));
+  var bar = make('div', 'cb-bar');
+  var out = make('div');
+  var btns = [];
+  function show(n) {
+    var c = CAREER_B.cls[n], list = CAREER_B[c[0]], skip = c[2] || '';
+    btns.forEach(function (b, i) { var on = i + from === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    out.innerHTML = '';
+    var cnt = list.filter(function (d) { return d !== skip; }).length;
+    out.appendChild(make('p', 'topic-term', '1-' + n + ' · ' + c[1] + ' · ' + cnt + '시간'));
+    var grid = make('ol', 'cb-grid');
+    list.forEach(function (d) {
+      var off = d === skip, moved = !off && d.slice(-2, -1) !== c[1].charAt(0);
+      grid.appendChild(make('li', off ? 'off' : moved ? 'moved' : '', off ? d + ' 수업 없음' : d));
+    });
+    out.appendChild(grid);
+  }
+  for (var n = from; n <= to; n++) {
+    (function (n) {
+      var b = make('button', 'cb-btn', '1-' + n); b.type = 'button';
+      b.onclick = function (e) { e.preventDefault(); show(n); };
+      btns.push(b); bar.appendChild(b);
+    })(n);
+  }
+  box.appendChild(bar); box.appendChild(out);
+  box.appendChild(make('p', 'of-hint', '반을 누르면 그 반 수업일이 나옵니다. 색칠된 날은 요일이 바뀐 날(시간표 변경)입니다.' + (from <= 7 && 7 <= to ? ' 1-7반은 8/31 수업이 없어 15시간입니다.' : '')));
+  show(from);
+  return box;
+}
+
+// 활동일 표를 붙일 문장. 동아리는 «이수시간 기준 등록» 문장(기준 등록 때 날짜를 보므로), 자율 · 진로는 «특기사항 입력 여부» 문장.
+function dayKindOf(text) {
+  if (/^\[동아리활동\]\s*동아리 이수시간 기준 등록/.test(text)) return '동아리';
+  var m = /^\[(자율|진로)활동\]\s*특기사항 (입력|작성) 여부/.exec(text);
+  return m ? m[1] : '';
+}
+
+// 문장 글을 넣는다. 시트에서 `글` 처럼 백틱으로 감싼 부분은 «눌러서 복사» 칩이 된다.
+function appendRich(el, text) {
+  String(text).split('`').forEach(function (part, i) {
+    if (!part) return;
+    if (i % 2 === 1) el.appendChild(copyChip(part, part));
+    else el.appendChild(document.createTextNode(part));
+  });
+  return el;
+}
+
+// 점검 문장 글 칸. «[자율활동] …» 처럼 앞에 [영역] 이 붙고 여러 줄이면, 둘째 줄부터 [영역] 뒤 글자에 맞춰 들여 쓴다.
+function sentText(text) {
+  var m = /^(\[[^\]]+\])\s+([\s\S]*\n[\s\S]*)$/.exec(text);
+  if (!m) return appendRich(make('span', 'txt'), text);
+  var tx = make('span', 'txt hang');
+  tx.appendChild(make('span', 'pfx', m[1]));
+  tx.appendChild(appendRich(make('span', 'body'), m[2]));
+  return tx;
+}
+
+function sentenceRow(it, sec) {
+  var text = it.text.replace(/ \/ /g, '\n');
+  if (it.owner !== '담임') {
+    var must = it.owner === '나이스 점검';
+    var off = make('div', 'sent off' + (must ? ' must' : ''));
+    off.appendChild(make('span', 'tag', it.owner === '비담임' ? '비담임 점검' : '★ 나이스 점검'));
+    var tx = make('span', 'txt');
+    if (must) {
+      // 첫 줄은 굵게, 나머지는 그 아래에
+      var lines = text.split('\n');
+      tx.appendChild(appendRich(make('b'), lines[0]));
+      if (lines.length > 1) appendRich(tx, '\n' + lines.slice(1).join('\n'));
+    } else {
+      tx = sentText(text);
+    }
+    off.appendChild(tx);
+    return off;
+  }
+  var row = make('label', 'sent');
+  var cb = make('input'); cb.type = 'checkbox';
+  cb.checked = !!CK.data.checked[it.id];
+  cb.onchange = function () {
+    if (!cb.checked && CK.data.task.signed && !okWithout(it.id)) {
+      if (!confirm(UNSIGN_ASK)) { cb.checked = true; return; }
+      CK.data.task.signed = false;   // 한 번만 묻는다(서버가 서명을 취소하면 서명 칸도 곧 «서명 전» 으로 바뀐다)
+    }
+    setChecked(it.id, cb.checked);
+  };
+  row.appendChild(cb);
+  row.appendChild(sentText(text));
+  return row;
+}
+
+function renderSections(box) {
+  var d = CK.data;
+  if (!d.sections.length) {
+    var empty = make('section', 'card');
+    empty.appendChild(make('h2', '', '점검 문장이 아직 없습니다'));
+    empty.appendChild(make('p', 'small', '담당자가 이 학년의 점검 문장을 넣으면 여기에 나타납니다. 담당자에게 알려 주세요.'));
+    box.appendChild(empty);
+    return;
+  }
+  d.sections.forEach(function (sec) {
+    var card = make('section', 'card ck-sec tone' + toneOf(sec.no));
+    card.id = 'ckSec-' + sec.no;
+    var head = make('div', 'card-head');
+    head.appendChild(make('span', 'badge', String(sec.no)));
+    head.appendChild(make('h2', '', sec.name));
+    var hc = make('span', 'chip empty'); head.appendChild(hc);
+    if (CK.chips[sec.no]) CK.chips[sec.no].head = hc;
+    card.appendChild(head);
+    if (sec.print) card.appendChild(printHow(sec.print));
+    if (isNarrative(sec.name)) card.appendChild(tipsBox());
+    sec.items.forEach(function (it) {
+      card.appendChild(sentenceRow(it, sec));
+      var dk = dayKindOf(it.text);
+      if (dk) card.appendChild(dayTable(dk, gradeOfTarget(d.task.target)));
+      // 학급회장 문장 아래엔 임기 안내 표, «임원 명단 출력» 문장 아래엔 이 반 임원 명단(인쇄 단추)
+      if (/^\[자율활동\].*회장/.test(it.text) && d.periods) card.appendChild(officerBox([], d.periods));
+      if (/^\[자율활동\].*임원 명단/.test(it.text) && d.officers && d.officers.length) card.appendChild(officerBox(d.officers, null));
+      if (/학교스포츠클럽 활동 입력/.test(it.text) && d.sports) card.appendChild(sportsBox(d.sports));
+    });
+    if (d.mode === 'cross') card.appendChild(errorArea(sec));
+    box.appendChild(card);
+  });
+}
+
+// 대항목 위 «출력» 줄: 나이스 메뉴 순서 › … › 출력  +  단면인쇄 · 모아찍기 O/X
+function printHow(p) {
+  var box = make('div', 'print-how');
+  box.appendChild(make('span', 'ph-label', '출력'));
+  var path = make('ol', 'ph-path');
+  p.steps.forEach(function (s) { path.appendChild(make('li', '', s)); });
+  box.appendChild(path);
+  var opts = make('div', 'ph-opts');
+  p.opts.forEach(function (o) { opts.appendChild(make('span', 'ph-opt ' + (o.on ? 'yes' : 'no'), o.label + ' ' + (o.on ? 'O' : 'X'))); });
+  box.appendChild(opts);
+  return box;
+}
+
+// 자율활동 문장 아래: 이 반 임원(1학기 · 2학기 학급 회장 · 부회장, 학생회) — 특기사항에 들어갔는지 맞춰 보는 용도
+function officerBox(list, per) {
+  var box = make('div', 'officers');
+  if (per) {
+    // 임기 안내: 구분 | 1학기 | 2학기 (학생회는 1년이라 두 칸을 합친다)
+    box.appendChild(make('p', 'of-title', '임기 안내'));
+    var pt = make('table', 'sched');
+    var ph = make('tr');
+    ['구분', '1학기', '2학기'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; ph.appendChild(th); });
+    var pth = make('thead'); pth.appendChild(ph); pt.appendChild(pth);
+    var ptb = make('tbody');
+    var r1 = make('tr');
+    var h1 = make('th', '', '학급 회장 · 부회장'); h1.scope = 'row'; r1.appendChild(h1);
+    r1.appendChild(copyCell(per.term1)); r1.appendChild(copyCell(per.term2));
+    ptb.appendChild(r1);
+    if (per.council) {
+      var r2 = make('tr');
+      var h2 = make('th', '', '학생회'); h2.scope = 'row'; r2.appendChild(h2);
+      var c2 = copyCell(per.council); c2.colSpan = 2; r2.appendChild(c2);
+      ptb.appendChild(r2);
+    }
+    pt.appendChild(ptb); box.appendChild(pt);
+    box.appendChild(make('p', 'of-hint', '«복사»가 붙은 날짜를 누르면 (괄호까지) 복사됩니다. 특기사항에 붙여 넣으세요.'));
+  }
+  if (!list.length) return box;
+  var tt = make('div', 'of-head');
+  tt.appendChild(make('p', 'of-title', '이 반 임원 명단'));
+  var pb = make('button', 'ghost mini', '명단 인쇄');
+  tt.appendChild(pb); box.appendChild(tt);
+  var t = make('table', 'sched');
+  pb.onclick = function () { printOfficers(t); };
+  var hr = make('tr');
+  ['구분', '직책', '학번', '이름'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+  var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+  var tb = make('tbody');
+  list.forEach(function (o) {
+    var tr = make('tr');
+    [o.term, o.role, o.hakbeon, o.name].forEach(function (v) { tr.appendChild(make('td', '', v)); });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); box.appendChild(t);
+  return box;
+}
+
+// 동아리 «학교스포츠클럽» 문장 아래: 이 반 학교스포츠클럽 학생(정규교육과정 외) — 입력됐는지 맞춰 보는 용도
+function sportsBox(list) {
+  var box = make('div', 'officers');
+  var tt = make('div', 'of-head');
+  tt.appendChild(make('p', 'of-title', '이 반 학교스포츠클럽 명단 (정규교육과정 외)'));
+  if (!list.length) { box.appendChild(tt); box.appendChild(make('p', 'of-hint', '이 반에는 학교스포츠클럽 학생이 없습니다.')); return box; }
+  var pb = make('button', 'ghost mini', '명단 인쇄');
+  tt.appendChild(pb); box.appendChild(tt);
+  var t = make('table', 'sched');
+  pb.onclick = function () { printOfficers(t, '학교스포츠클럽 명단'); };
+  var hr = make('tr');
+  ['번호', '이름', '클럽'].forEach(function (h) { var th = make('th', '', h); th.scope = 'col'; hr.appendChild(th); });
+  var thead = make('thead'); thead.appendChild(hr); t.appendChild(thead);
+  var tb = make('tbody');
+  list.forEach(function (o) {
+    var tr = make('tr');
+    [o.no, o.name, o.club].forEach(function (v) { tr.appendChild(make('td', '', v)); });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); box.appendChild(t);
+  box.appendChild(make('p', 'of-hint', '나이스 동아리활동에 이 학생들의 학교스포츠클럽 활동이 입력됐는지 확인하세요. (' + list.length + '줄)'));
+  return box;
+}
+
+// 임기 칸: «(날짜)» 를 보여 주고, 누르면 그대로 복사한다
+function copyCell(range) {
+  var text = '(' + range + ')';
+  var td = make('td');
+  td.appendChild(copyChip(text, text));
+  return td;
+}
+
+// 누르면 text 를 복사하는 작은 단추. 체크 칸(label) 안에 있어도 체크가 바뀌지 않게 기본 동작을 막는다.
+function copyChip(label, text) {
+  // 생김새: [글 | ⧉ 복사] — 오른쪽 «복사» 표시로 누르는 단추임을 알린다
+  var b = make('button', 'copy-chip');
+  b.type = 'button';
+  b.title = '눌러서 복사';
+  b.setAttribute('aria-label', label + ' 복사하기');
+  var fill = function () {
+    b.innerHTML = '';
+    b.appendChild(make('span', 'cc-text', label));
+    var tag = make('span', 'cc-tag');
+    tag.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    tag.appendChild(document.createTextNode('복사'));
+    b.appendChild(tag);
+  };
+  fill();
+  b.onclick = function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var done = function () {
+      b.innerHTML = ''; b.appendChild(make('span', 'cc-text', '복사됨 ✓ 붙여 넣으세요')); b.classList.add('done');
+      setTimeout(function () { fill(); b.classList.remove('done'); }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  };
+  return b;
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+// 이 반 임원 명단만 새 창에 띄워 인쇄한다(파일을 따로 올리지 않는다)
+function printOfficers(table, what) {
+  var p = String(CK.data.task.target).split('-');
+  var title = '2026학년도 ' + p[0] + '학년 ' + p[1] + '반 ' + (what || '임원 명단');
+  var w = window.open('', '_blank');
+  if (!w) { alert('새 창이 막혀 있습니다. 브라우저에서 팝업을 허용해 주세요.'); return; }
+  var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+  w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+    '<style>body{font-family:"Malgun Gothic",sans-serif;margin:24mm 18mm}h1{font-size:18pt;text-align:center;margin:0 0 14pt}' +
+    'table{width:100%;border-collapse:collapse;font-size:12pt}th,td{border:1px solid #000;padding:6pt 8pt;text-align:center}th{background:#eee}</style>' +
+    '</head><body><h1>' + esc(title) + '</h1>' + table.outerHTML + '</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(function () { w.print(); }, 300);
+}
+
+// 앞반 · 뒷반: 항목마다 «오류 적기»
+function errorArea(sec) {
+  var box = make('div', 'err-box');
+  CK.data.errors.filter(function (e) { return e.head === sec.name; }).forEach(function (e) {
+    var item = make('div', 'err-item');
+    item.appendChild(make('p', '', e.content));
+    var who = e.hakbeon || e.name ? '학생 ' + [e.hakbeon, e.name].filter(Boolean).join(' ') + ' · ' : '';
+    item.appendChild(make('p', 'who', who + stamp(e.at) + ' 적음'));
+    var cancel = make('button', 'ghost mini', '오류 취소');
+    cancel.onclick = function () {
+      if (!confirm('이 오류를 취소할까요? (기록에는 «취소» 로 남습니다)' + (CK.data.task.signed ? ' 이 오류로 대신하던 문장이 다시 미확인이 되면 서명도 취소됩니다.' : ''))) return;
+      cancel.disabled = true;
+      whenIdle(function () {
+        google.script.run
+          .withSuccessHandler(function (r) {
+            CK.data = r; renderCheck();
+            if (r.unsigned) $('ckErr').appendChild(make('div', 'msg', '오류를 취소해 확인하지 않은 문장이 생겨 서명이 취소됐습니다. 모두 확인한 뒤 다시 서명해 주세요.'));
+          })
+          .withFailureHandler(function (er) { cancel.disabled = false; ckError(errText(er)); })
+          .cancelError(ME, CK.data.task.id, e.id);
+      });
+    };
+    var r = make('div', 'row'); r.appendChild(cancel); item.appendChild(r);
+    box.appendChild(item);
+  });
+  var open = make('button', 'ghost mini', '오류 적기');
+  var holder = make('div');
+  open.onclick = function () {
+    if (holder.firstChild) { holder.innerHTML = ''; return; }
+    holder.appendChild(errorForm(sec, holder));
+  };
+  var r2 = make('div', 'row'); r2.appendChild(open);
+  box.appendChild(r2); box.appendChild(holder);
+  return box;
+}
+
+function field(labelText, control) {
+  var f = make('div', 'field');
+  f.appendChild(make('label', '', labelText));
+  f.appendChild(control);
+  return f;
+}
+
+function errorForm(sec, holder) {
+  var form = make('div', 'panel');
+  var hak = make('input'); hak.type = 'text'; hak.inputMode = 'numeric'; hak.maxLength = 10; hak.autocomplete = 'off';
+  var nm = make('input'); nm.type = 'text'; nm.maxLength = 20; nm.autocomplete = 'off';
+  var ta = make('textarea'); ta.maxLength = 500; ta.rows = 3; ta.placeholder = '어떤 오류인지 적어 주세요';
+  form.appendChild(field('학생 학번', hak));
+  form.appendChild(field('학생 이름', nm));
+  form.appendChild(field('오류 내용', ta));
+  form.appendChild(make('p', 'small', '학생 학번과 이름을 꼭 적어 주세요.'));
+  var row = make('div', 'row');
+  var save = make('button', '', '오류 저장');
+  var close = make('button', 'ghost', '닫기');
+  row.appendChild(save); row.appendChild(close); form.appendChild(row);
+  var out = make('div'); out.setAttribute('aria-live', 'polite'); form.appendChild(out);
+  close.onclick = function () { holder.innerHTML = ''; };
+  save.onclick = function () {
+    out.innerHTML = '';
+    if (!ta.value.trim()) { out.appendChild(make('div', 'msg bad', '오류 내용을 적어 주세요')); return; }
+    save.disabled = true; close.disabled = true;
+    whenIdle(function () {
+      google.script.run
+        .withSuccessHandler(function (r) { CK.data = r; renderCheck(); })
+        .withFailureHandler(function (e) {
+          save.disabled = false; close.disabled = false;
+          out.innerHTML = ''; out.appendChild(make('div', 'msg bad', errText(e)));
+        })
+        .addError(ME, CK.data.task.id, { head: sec.name, hakbeon: hak.value, name: nm.value, content: ta.value });
+    });
+  };
+  return form;
+}
+
+// 최종 수정: 앞반 · 뒷반이 적은 오류를 보고 고친 뒤 «수정했어요»
+function renderFix(box) {
+  var errs = CK.data.errors;
+  if (!errs.length) {
+    var none = make('section', 'card');
+    none.appendChild(make('h2', '', '오류 항목이 없습니다'));
+    none.appendChild(make('p', 'small', CK.data.ready && CK.data.ready.waiting && CK.data.ready.waiting.length
+      ? '아직 적힌 오류가 없습니다. 1차 · 2차 점검이 끝나면 다시 확인한 뒤 서명해 주세요.'
+      : '고칠 오류가 없습니다. 아래에서 바로 서명하시면 됩니다.'));
+    box.appendChild(none);
+    return;
+  }
+  errs.forEach(function (e) {
+    var card = make('section', 'card ck-sec tone4');
+    var head = make('div', 'card-head');
+    head.appendChild(make('h2', '', e.head));
+    head.appendChild(make('span', 'chip' + (e.status === '처리완료' ? '' : ' empty'), e.status === '처리완료' ? '수정함' : '아직'));
+    card.appendChild(head);
+    var item = make('div', 'err-item');
+    item.appendChild(make('p', '', e.content));
+    var who = e.hakbeon || e.name ? '학생 ' + [e.hakbeon, e.name].filter(Boolean).join(' ') + ' · ' : '';
+    item.appendChild(make('p', 'who', who + e.kindLabel + ' ' + e.by + ' 선생님이 적음'));
+    card.appendChild(item);
+    var lab = make('label', 'fix-check');
+    var cb = make('input'); cb.type = 'checkbox'; cb.checked = e.status === '처리완료';
+    lab.appendChild(cb); lab.appendChild(make('span', '', '수정했어요'));
+    cb.onchange = function () {
+      if (!cb.checked && CK.data.task.signed && !confirm(UNFIX_ASK)) { cb.checked = true; return; }
+      cb.disabled = true;
+      google.script.run
+        .withSuccessHandler(function (r) {
+          CK.data = r; renderCheck();
+          if (r.unsigned) { ckError(''); $('ckErr').appendChild(make('div', 'msg', UNFIXED_MSG)); }
+        })
+        .withFailureHandler(function (er) { cb.disabled = false; cb.checked = !cb.checked; ckError(errText(er)); })
+        .resolveError(ME, CK.data.task.id, e.id, cb.checked);
+    };
+    card.appendChild(lab);
+    box.appendChild(card);
+  });
+}
+
+// 문장 체크 저장: 누를 때마다 바로 보내지 않고 잠깐 모아서 보낸다(연달아 눌러도 느려지지 않게)
+function setChecked(id, val) {
+  var ck = CK;
+  if (val) ck.data.checked[id] = true; else delete ck.data.checked[id];
+  ck.queue[id] = val;
+  updateCounts();
+  $('ckSave').textContent = '저장 중…';
+  clearTimeout(ck.timer);
+  ck.timer = setTimeout(flushChecks, 500);
+}
+
+function flushChecks() {
+  var ck = CK;
+  if (!ck || ck.inflight) return;
+  ck.timer = null;
+  var ids = Object.keys(ck.queue);
+  if (!ids.length) return;
+  var changes = ids.map(function (id) { return { no: id, checked: ck.queue[id] }; });
+  ck.queue = {};
+  ck.inflight = true;
+  google.script.run
+    .withSuccessHandler(function (r) {
+      ck.inflight = false;
+      if (CK !== ck) return;
+      if (r && r.unsigned) {
+        ck.data.task.signed = false; ck.data.task.signedAt = ''; ck.data.task.signImg = '';
+        renderSignCard(); updateCounts();
+        ckError(''); $('ckErr').appendChild(make('div', 'msg', UNSIGNED_MSG));
+      }
+      if (Object.keys(ck.queue).length) flushChecks();
+      else $('ckSave').textContent = '저장했습니다';
+    })
+    .withFailureHandler(function (e) {
+      ck.inflight = false;
+      if (CK !== ck) return;
+      ck.queue = {};
+      $('ckSave').textContent = '';
+      ckError(errText(e) + ' — 화면을 새로 불러옵니다');
+      reloadCheck();
+    })
+    .saveChecks(ME, ck.data.task.id, changes);
+}
+
+// 저장이 모두 끝난 뒤에 fn 을 부른다(화면을 옮기거나 오류를 적기 전에 체크가 서버에 다 들어가게)
+function whenIdle(fn) {
+  var ck = CK;
+  if (!ck) { fn(); return; }
+  clearTimeout(ck.timer); ck.timer = null;
+  (function wait() {
+    if (CK !== ck) return;
+    if (!ck.inflight && !Object.keys(ck.queue).length) { fn(); return; }
+    if (!ck.inflight) flushChecks();
+    setTimeout(wait, 150);
+  })();
+}
+
+function reloadCheck() {
+  if (!CK) return;
+  var id = CK.data.task.id;
+  google.script.run
+    .withSuccessHandler(function (d) { CK = { data: d, queue: {}, inflight: false, timer: null, chips: {}, signBtn: null, signHint: null }; renderCheck(); })
+    .withFailureHandler(function (e) { ckError(errText(e)); })
+    .teacherOpenTask(ME, id);
+}
+
+function renderSignCard() {
+  var box = $('ckSign'); box.innerHTML = '';
+  var t = CK.data.task;
+  var head = make('div', 'card-head');
+  head.appendChild(make('h2', '', '서명'));
+  head.appendChild(make('span', 'chip' + (t.signed ? '' : ' empty'), t.signed ? '서명함 · ' + stamp(t.signedAt) : '서명 전'));
+  box.appendChild(head);
+  if (t.signed && t.signImg) {
+    var img = make('img', 'sig-thumb'); img.src = t.signImg; img.alt = '내 서명';
+    box.appendChild(img);
+  }
+  CK.signHint = make('p', 'small hint'); box.appendChild(CK.signHint);
+  var row = make('div', 'row');
+  CK.signBtn = make('button', t.signed ? 'ghost' : '', t.signed ? '다시 서명' : '서명하기');
+  row.appendChild(CK.signBtn); box.appendChild(row);
+  var holder = make('div'); box.appendChild(holder);
+  CK.signHolder = holder;
+  CK.signBtn.onclick = function () {
+    if (holder.firstChild) { holder.innerHTML = ''; openPad = null; return; }
+    whenIdle(function () {
+      openPad = { close: function () { holder.innerHTML = ''; } };
+      holder.appendChild(signPanel(t, holder));
+    });
+  };
+}
+
+// ───────────── 비담임 점검 화면 (A점검 · B점검 · 수정 확인) — 종이 점검표지처럼 과목 한 줄마다 서명한다
+
+var BD_STAGE = { 'A점검': 'A점검 · 1차', 'B점검': 'B점검 · 2차', '수정확인': '수정 확인' };
+var BD_GUIDE = {
+  bundle: { title: '과목별 점검', items: ['과목마다 «점검사항» 을 보고 이상이 없으면 서명해 주세요.', '문제가 있으면 «오류 적기» 로 적어 주세요.', '앞 단계가 끝난 과목부터 할 수 있습니다.'] },
+  fix: { title: '수정 확인', items: ['점검한 선생님이 적은 오류입니다.', '나이스에서 고친 뒤 «수정했어요» 를 눌러 주세요.', '모두 고치면 서명할 수 있습니다.'] }
+};
+
+function openBidam(todo, btn) {
+  if (btn) btn.disabled = true;
+  var nb = $('notice'); nb.innerHTML = '';
+  var runner = google.script.run
+    .withSuccessHandler(function (d) {
+      if (btn) btn.disabled = false;
+      BD = d;
+      renderBidam('');
+      showOnly('bidam');
+      window.scrollTo(0, 0);
+    })
+    .withFailureHandler(function (e) {
+      if (btn) btn.disabled = false;
+      nb.appendChild(make('div', 'msg bad', errText(e)));
+    });
+  if (todo.stage === '수정확인') runner.teacherOpenFix(ME, todo.id); else runner.teacherOpenBundle(ME, todo.id);
+}
+
+$('bdBack').onclick = function () {
+  var btn = $('bdBack'); btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(function (r) { btn.disabled = false; notice = ''; render(r); window.scrollTo(0, 0); })
+    .withFailureHandler(function (e) { btn.disabled = false; bdMsg(errText(e), 'bad'); })
+    .teacherHome(ME);
+};
+
+function bdMsg(text, cls) {
+  var box = $('bdMsg'); box.innerHTML = '';
+  if (text) box.appendChild(make('div', 'msg ' + (cls || ''), text));
+}
+
+// 서명 · 오류를 저장한 뒤 이 화면을 다시 불러온다(서버가 앞 단계 · 진행 상태를 다시 계산해 준다)
+function reloadBidam(msg) {
+  if (!BD) return;
+  var id = BD.task.id;
+  var runner = google.script.run
+    .withSuccessHandler(function (d) { BD = d; renderBidam(msg || ''); })
+    .withFailureHandler(function (e) { bdMsg(errText(e), 'bad'); });
+  if (BD.mode === 'fix') runner.teacherOpenFix(ME, id); else runner.teacherOpenBundle(ME, id);
+}
+
+function renderBidam(msg) {
+  var d = BD, t = d.task;
+  var y = window.scrollY;
+  openPad = null;
+  $('bdStage').textContent = BD_STAGE[t.stage] || t.stage;
+  $('bdTitle').textContent = t.title;
+  $('bdWhen').textContent = when(t);
+  fillGuide($('bdGuide'), d.mode === 'fix' ? BD_GUIDE.fix : BD_GUIDE.bundle);
+  bdMsg(msg, 'ok');
+  var list = $('bdList'); list.innerHTML = '';
+  if (d.mode === 'fix') renderBidamFix(list); else renderBidamBundle(list);
+  window.scrollTo(0, y);
+}
+
+// 비담임 점검사항 체크리스트(제출 · A · B 점검). 누를 때마다 0.5초 모아 저장하고, 모두 체크했고 저장도 끝났을 때만 onState(true) 를 부른다.
+// opts.signed() 가 참이면 체크를 풀기 전에 묻고, 서버가 서명을 취소했으면 opts.onUnsigned() 를 부른다.
+// 비담임 과목 화면 맨 위 «출력» 줄. 과목 이름으로 고른다: 동) · 스포츠클럽 → 동아리담임 메뉴, «N학년 과목» → 교과담임 메뉴.
+// 인쇄 방식: 비담임 출력은 모두 단면 X · 모아찍기 X(담임 점검표의 모아찍기와 다름).
+function bidamPrint(name) {
+  var n = String(name || '').replace(/\s/g, '');
+  if (/^동\)|^스\d/.test(n)) return { steps: ['나이스', '동아리담임', '학생생활', '창의적체험활동', '동아리활동관리', '학생부자료기록', '출력'], opts: [{ label: '단면인쇄', on: false }, { label: '모아찍기', on: false }] };
+  // 자유학기: 메뉴 이름은 연수 자료의 [자유학기담임] 기준(담당자 계정에서는 생기부나이스계 › 학생생활 › 자유학기 아래에 같은 화면)
+  if (/^(화주제|목주제)\)|진로탐색/.test(n)) return { steps: ['나이스', '자유학기담임', '학생생활', '자유학기', '자유학기활동관리', '학생부자료기록', '출력'], opts: [{ label: '단면인쇄', on: false }, { label: '모아찍기', on: false }] };
+  if (/^[123]학년/.test(n)) return { steps: ['나이스', '교과담임', '성적', '성적처리', '과목별세부능력및특기사항', '출력'], opts: [{ label: '단면인쇄', on: false }, { label: '모아찍기', on: false }] };
+  return null;
+}
+
+function checklistBox(signId, check, enabled, onState, opts) {
+  opts = opts || {};
+  var el = make('div', 'bd-checks');
+  var pr = bidamPrint(opts.subject);
+  if (pr) el.appendChild(printHow(pr));
+  el.appendChild(tipsBox());
+  var cnt = make('p', 'small bd-count', '');
+  var msg = make('p', 'small ck-save', '');
+  var boxes = {};
+  var st = { queue: {}, timer: null, inflight: false };
+  function count() { var n = 0; Object.keys(boxes).forEach(function (id) { if (boxes[id].checked) n++; }); return n; }
+  function total() { return Object.keys(boxes).length; }
+  function saved() { return !st.inflight && !Object.keys(st.queue).length; }
+  function update() {
+    var n = count(), tot = total();
+    cnt.textContent = '점검사항 ' + tot + '개 중 ' + n + '개를 확인했습니다.';
+    onState(n === tot, saved());
+  }
+  function flush() {
+    if (st.inflight) return;
+    st.timer = null;
+    var ids = Object.keys(st.queue);
+    if (!ids.length) return;
+    var changes = ids.map(function (id) { return { id: id, checked: st.queue[id] }; });
+    st.queue = {};
+    st.inflight = true;
+    google.script.run
+      .withSuccessHandler(function (r) {
+        st.inflight = false;
+        if (r && r.unsigned && opts.onUnsigned) { opts.onUnsigned(); }
+        if (Object.keys(st.queue).length) { flush(); return; }
+        msg.textContent = '저장했습니다';
+        update();
+      })
+      .withFailureHandler(function (e) {
+        st.inflight = false; st.queue = {};
+        msg.textContent = '';
+        el.appendChild(make('div', 'msg bad', errText(e) + ' — 화면을 다시 열어 주세요'));
+      })
+      .saveBidamChecks(ME, signId, changes);
+  }
+  el.appendChild(cnt);
+  check.groups.forEach(function (g) {
+    el.appendChild(make('p', 'bd-head', g.head));
+    g.items.forEach(function (it) {
+      var row = make('label', 'sent');
+      var cb = make('input'); cb.type = 'checkbox'; cb.checked = !!it.checked; cb.disabled = !enabled;
+      boxes[it.id] = cb;
+      cb.onchange = function () {
+        if (!cb.checked && opts.signed && opts.signed()) {
+          if (!confirm(UNSIGN_ASK)) { cb.checked = true; return; }
+          if (opts.asked) opts.asked();   // 한 번만 묻는다
+        }
+        st.queue[it.id] = cb.checked;
+        msg.textContent = '저장 중…';
+        update();
+        clearTimeout(st.timer); st.timer = setTimeout(flush, 500);
+      };
+      row.appendChild(cb);
+      row.appendChild(sentText(it.text.replace(/ \/ /g, '\n')));
+      el.appendChild(row);
+      // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
+      if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
+      // 자유학기 이수시간 문장 아래에 주제선택 수업일
+      // 자유학기 이수시간 문장 아래: 이 과목에 해당하는 수업일 표만(화주제 → 화요일반, 목주제 → 목요일반, 진로탐색B → 그 반들)
+      if (/^자유학기 이수시간/.test(it.text)) { var dt = subjectDays(opts.subject); if (dt) el.appendChild(dt); }
+    });
+  });
+  el.appendChild(msg);
+  var n0 = count();
+  cnt.textContent = '점검사항 ' + total() + '개 중 ' + n0 + '개를 확인했습니다.';
+  return { el: el, update: update };
+}
+
+// 칸 하나(오류 적기 창 · 서명 칸)만 열어 둔다
+function togglePanel(holder, build) {
+  if (holder.firstChild) { holder.innerHTML = ''; openPad = null; return; }
+  if (openPad) openPad.close();
+  openPad = { close: function () { holder.innerHTML = ''; } };
+  holder.appendChild(build());
+}
+
+function errorLine(e) {
+  var who = e.hakbeon || e.name ? '학생 ' + [e.hakbeon, e.name].filter(Boolean).join(' ') + ' · ' : '';
+  return who + e.kindLabel + ' ' + e.by + ' · ' + stamp(e.at) + ' 적음' + (e.status === '처리완료' ? ' · 수정함' : '');
+}
+
+function renderBidamBundle(box) {
+  var d = BD, t = d.task;
+  if (!d.subjects.length) {
+    var empty = make('section', 'card');
+    empty.appendChild(make('h2', '', '이 봉투에 과목이 없습니다'));
+    empty.appendChild(make('p', 'small', '담당자가 «봉투와 과목» 을 정하면 여기에 나타납니다. 담당자에게 알려 주세요.'));
+    box.appendChild(empty);
+    return;
+  }
+  d.subjects.forEach(function (s, i) {
+    var card = make('section', 'card bd-card tone' + ((i % 6) + 1));
+    var head = make('div', 'card-head');
+    head.appendChild(make('span', 'badge', String(i + 1)));
+    head.appendChild(make('h2', '', s.name));
+    head.appendChild(make('span', 'chip' + (s.signed ? '' : ' empty'), s.signed ? '서명함 · ' + stamp(s.signedAt) : '서명 전'));
+    card.appendChild(head);
+    card.appendChild(make('p', 'small who-sub', s.kind + ' · ' + (s.authors.length
+      ? '작성자 ' + s.authors.join(', ') + ' · 제출 ' + s.submittedCount + '/' + s.authors.length
+      : '작성자가 아직 정해지지 않았습니다')));
+
+    card.appendChild(make('p', 'bd-guide-title', '점검사항'));
+    var checkHint = make('p', 'small', '');
+    var cl = null;
+    if (s.check.total) {
+      cl = checklistBox(s.signId, s.check, s.ready.ok, function (all, saved) {
+        s.check.ok = all;
+        checkHint.textContent = all ? '점검사항을 모두 확인했습니다. 이상이 없으면 서명해 주세요.' : '점검사항을 모두 체크하면 서명할 수 있습니다. 문제가 있으면 «오류 적기» 로 적어 주세요.';
+        if (s.signBtn) {
+          s.signBtn.disabled = !(s.ready.ok && all && saved);
+          if (!(all && saved) && s.holder && s.holder.firstChild && s.padOpen) { s.holder.innerHTML = ''; openPad = null; s.padOpen = false; }
+        }
+      }, {
+        subject: s.name,
+        signed: function () { return s.signed; },
+        asked: function () { s.signed = false; },
+        onUnsigned: function () { s.signed = false; reloadBidam('«' + s.name + '» ' + UNSIGNED_MSG); }
+      });
+      card.appendChild(cl.el);
+      card.appendChild(checkHint);
+    } else {
+      card.appendChild(make('p', 'small', '이 과목에 해당하는 점검사항이 아직 없습니다. 담당자가 «점검 문장» 에 점검주체 «비담임» 문장을 넣으면 나타납니다.'));
+    }
+
+    if (s.errors.length) {
+      var eb = make('div', 'err-box');
+      s.errors.forEach(function (e) {
+        var item = make('div', 'err-item');
+        item.appendChild(make('p', '', e.content));
+        item.appendChild(make('p', 'who', errorLine(e)));
+        if (e.mine) {
+          var cancel = make('button', 'ghost mini', '오류 취소');
+          cancel.onclick = function () {
+            if (!confirm('이 오류를 취소할까요? (기록에는 «취소» 로 남습니다)')) return;
+            cancel.disabled = true;
+            google.script.run
+              .withSuccessHandler(function (r) { BD = r; renderBidam('오류를 취소했습니다.'); })
+              .withFailureHandler(function (er) { cancel.disabled = false; bdMsg(errText(er), 'bad'); })
+              .cancelBidamError(ME, t.id, e.id);
+          };
+          var r0 = make('div', 'row'); r0.appendChild(cancel); item.appendChild(r0);
+        }
+        eb.appendChild(item);
+      });
+      card.appendChild(eb);
+    }
+
+    if (s.signed && s.signImg) {
+      var img = make('img', 'sig-thumb'); img.src = s.signImg; img.alt = '내 서명';
+      card.appendChild(img);
+    }
+    if (!s.ready.ok) card.appendChild(make('p', 'bd-warn', s.ready.message));
+    var row = make('div', 'row');
+    var errBtn = make('button', 'ghost', '오류 적기');
+    var signBtn = make('button', s.signed ? 'ghost' : '', s.signed ? '다시 서명' : '서명하기');
+    errBtn.disabled = !s.ready.ok; signBtn.disabled = !(s.ready.ok && s.check.ok);
+    row.appendChild(errBtn); row.appendChild(signBtn);
+    card.appendChild(row);
+    var holder = make('div'); card.appendChild(holder);
+    s.signBtn = signBtn; s.holder = holder; s.padOpen = false;
+    if (cl) cl.update();
+    errBtn.onclick = function () { s.padOpen = false; togglePanel(holder, function () { return bidamErrorForm(s, holder); }); };
+    signBtn.onclick = function () {
+      var wasOpen = !!holder.firstChild;
+      togglePanel(holder, function () {
+        return signPanel({ id: s.signId, title: s.name + ' · ' + t.stage, signed: s.signed }, holder, reloadBidam);
+      });
+      s.padOpen = !wasOpen;
+    };
+    box.appendChild(card);
+  });
+}
+
+// 비담임 오류 적기: 학번 · 이름은 꼭 적는다
+function bidamErrorForm(s, holder) {
+  var form = make('div', 'panel');
+  var hak = make('input'); hak.type = 'text'; hak.inputMode = 'numeric'; hak.maxLength = 10; hak.autocomplete = 'off';
+  var nm = make('input'); nm.type = 'text'; nm.maxLength = 20; nm.autocomplete = 'off';
+  var ta = make('textarea'); ta.maxLength = 500; ta.rows = 3; ta.placeholder = '어떤 오류인지 적어 주세요';
+  form.appendChild(field('학생 학번', hak));
+  form.appendChild(field('학생 이름', nm));
+  form.appendChild(field('오류 내용', ta));
+  form.appendChild(make('p', 'small', '학생 학번과 이름을 꼭 적어 주세요.'));
+  var row = make('div', 'row');
+  var save = make('button', '', '오류 저장');
+  var close = make('button', 'ghost', '닫기');
+  row.appendChild(save); row.appendChild(close); form.appendChild(row);
+  var out = make('div'); out.setAttribute('aria-live', 'polite'); form.appendChild(out);
+  close.onclick = function () { holder.innerHTML = ''; openPad = null; };
+  save.onclick = function () {
+    out.innerHTML = '';
+    if (!ta.value.trim()) { out.appendChild(make('div', 'msg bad', '오류 내용을 적어 주세요')); return; }
+    save.disabled = true; close.disabled = true;
+    google.script.run
+      .withSuccessHandler(function (r) { BD = r; renderBidam('오류를 저장했습니다.'); })
+      .withFailureHandler(function (e) {
+        save.disabled = false; close.disabled = false;
+        out.innerHTML = ''; out.appendChild(make('div', 'msg bad', errText(e)));
+      })
+      .addBidamError(ME, BD.task.id, s.id, { hakbeon: hak.value, name: nm.value, content: ta.value });
+  };
+  return form;
+}
+
+// 수정 확인: 내 과목에 적힌 오류를 고친 뒤 «수정했어요», 모두 고치면 서명
+function renderBidamFix(box) {
+  var d = BD, t = d.task;
+  var card = make('section', 'card bd-card tone4');
+  var head = make('div', 'card-head');
+  head.appendChild(make('h2', '', d.subject.name));
+  card.appendChild(head);
+  if (!d.errors.length) card.appendChild(make('p', 'small', '적힌 오류가 없습니다.'));
+  d.errors.forEach(function (e) {
+    var item = make('div', 'err-item');
+    item.appendChild(make('p', '', e.content));
+    item.appendChild(make('p', 'who', errorLine(e)));
+    var lab = make('label', 'fix-check');
+    var cb = make('input'); cb.type = 'checkbox'; cb.checked = e.status === '처리완료';
+    lab.appendChild(cb); lab.appendChild(make('span', '', '수정했어요'));
+    cb.onchange = function () {
+      if (!cb.checked && t.signed && !confirm(UNFIX_ASK)) { cb.checked = true; return; }
+      cb.disabled = true;
+      google.script.run
+        .withSuccessHandler(function (r) { BD = r; renderBidam(r.unsigned ? UNFIXED_MSG : ''); })
+        .withFailureHandler(function (er) { cb.disabled = false; cb.checked = !cb.checked; bdMsg(errText(er), 'bad'); })
+        .resolveBidamError(ME, t.id, e.id, cb.checked);
+    };
+    item.appendChild(lab);
+    card.appendChild(item);
+  });
+  box.appendChild(card);
+
+  var sc = make('section', 'card ck-sign');
+  var sh = make('div', 'card-head');
+  sh.appendChild(make('h2', '', '서명'));
+  sh.appendChild(make('span', 'chip' + (t.signed ? '' : ' empty'), t.signed ? '서명함 · ' + stamp(t.signedAt) : '서명 전'));
+  sc.appendChild(sh);
+  if (t.signed && t.signImg) {
+    var img = make('img', 'sig-thumb'); img.src = t.signImg; img.alt = '내 서명';
+    sc.appendChild(img);
+  }
+  sc.appendChild(make('p', 'small hint', d.ready.ok ? '모두 고쳤습니다. 서명해 주세요.' : d.ready.message));
+  var row = make('div', 'row');
+  var signBtn = make('button', t.signed ? 'ghost' : '', t.signed ? '다시 서명' : '서명하기');
+  signBtn.disabled = !d.ready.ok;
+  row.appendChild(signBtn); sc.appendChild(row);
+  var holder = make('div'); sc.appendChild(holder);
+  signBtn.onclick = function () { togglePanel(holder, function () { return signPanel(t, holder, reloadBidam); }); };
+  box.appendChild(sc);
+}
+
+// ───────────── 서명 칸 (손가락 · 마우스로 그린다)
+
+// after 가 있으면 서명을 저장한 뒤 할 일 목록으로 돌아가지 않고 after() 를 부른다(비담임 점검 화면에서 과목마다 서명할 때)
+function signPanel(todo, holder, after) {
+  var panel = make('div', 'panel');
+  panel.appendChild(make('p', 'small', '아래 칸에 손가락이나 마우스로 서명해 주세요.'));
+  var canvas = make('canvas', 'pad');
+  canvas.width = 480; canvas.height = 160;
+  canvas.setAttribute('aria-label', '서명 칸');
+  panel.appendChild(canvas);
+  var pad = attachPad(canvas);
+
+  var row = make('div', 'row');
+  var save = make('button', '', todo.signed ? '다시 서명 저장' : '서명 저장');
+  var clear = make('button', 'ghost', '지우기');
+  var close = make('button', 'ghost', '닫기');
+  row.appendChild(save); row.appendChild(clear); row.appendChild(close);
+  panel.appendChild(row);
+  var out = make('div'); out.setAttribute('aria-live', 'polite'); panel.appendChild(out);
+
+  clear.onclick = function () { pad.clear(); out.innerHTML = ''; };
+  close.onclick = function () { holder.innerHTML = ''; openPad = null; delete OPEN_CARDS[todo.id]; };
+  save.onclick = function () {
+    out.innerHTML = '';
+    if (pad.isEmpty()) { out.appendChild(make('div', 'msg bad', '아직 서명이 없습니다. 칸에 서명한 뒤 저장해 주세요')); return; }
+    if (todo.signed && !confirm('이미 서명하셨습니다. 새 서명으로 바꿀까요? (이전 서명은 «취소» 표시로 기록에 남습니다)')) return;
+    save.disabled = true; clear.disabled = true; close.disabled = true;
+    google.script.run
+      .withSuccessHandler(function (r) {
+        delete OPEN_CARDS[todo.id];   // 서명을 마친 칸은 접는다
+        if (after) { after('«' + todo.title + '» 서명을 저장했습니다.'); return; }
+        notice = '«' + todo.title + '» 서명을 저장했습니다.'; render(r);
+      })
+      .withFailureHandler(function (e) {
+        save.disabled = false; clear.disabled = false; close.disabled = false;
+        out.innerHTML = ''; out.appendChild(make('div', 'msg bad', errText(e)));
+      })
+      .saveSignature(ME, todo.id, pad.toPng());
+  };
+  return panel;
+}
+
+function attachPad(canvas) {
+  var g = canvas.getContext('2d');
+  var drawing = false, last = null, inked = false;
+  function blank() { g.fillStyle = '#ffffff'; g.fillRect(0, 0, canvas.width, canvas.height); }
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+  }
+  blank();
+  g.strokeStyle = '#111111'; g.fillStyle = '#111111'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
+  canvas.addEventListener('pointerdown', function (e) {
+    drawing = true; last = pos(e); inked = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* 없어도 그려진다 */ }
+    g.fillStyle = '#111111';
+    g.beginPath(); g.arc(last.x, last.y, 2.5, 0, Math.PI * 2); g.fill();
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drawing) return;
+    var p = pos(e);
+    g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke();
+    last = p;
+    e.preventDefault();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
+    canvas.addEventListener(n, function () { drawing = false; });
+  });
+  return {
+    clear: function () { blank(); inked = false; },
+    isEmpty: function () { return !inked; },
+    // 저장할 때는 절반 크기로 줄인다(시트 칸 하나에 글로 들어가야 해서)
+    toPng: function () {
+      var small = document.createElement('canvas');
+      small.width = 240; small.height = 80;
+      var s = small.getContext('2d');
+      s.fillStyle = '#ffffff'; s.fillRect(0, 0, 240, 80);
+      s.drawImage(canvas, 0, 0, 240, 80);
+      return small.toDataURL('image/png');
+    }
+  };
+}
+</script>
+</body>
+</html>
