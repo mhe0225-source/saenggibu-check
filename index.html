@@ -996,6 +996,53 @@ function careerBTable(from, to) {   // from~to 반만 단추로
   return box;
 }
 
+// 학교스포츠클럽(정규) 활동일 — «2026-2학기 1-3학년 스포츠클럽 생기부 입력 안내». 창체 동아리 활동일과 다르다. 1회 1시간.
+// 1~5반은 화요일, 6반~는 목요일. 교시는 1학년 5 · 2학년 6 · 3학년 7교시.
+var SPORTS_DAYS = {
+  tue: { t1: ['3/10', '3/17', '3/24', '3/31', '4/7', '4/14', '4/21', '4/28', '5/12', '5/19', '5/26', '6/2', '6/9', '6/16', '6/23', '7/7', '7/14'],
+         t2: ['8/25', '9/1', '9/8', '9/15', '9/22', '9/29', '10/13', '10/20', '10/27', '11/3', '11/10', '11/24', '12/1', '12/8', '12/22', '12/29', '1/5'],
+         hours: '31시간(12/18 기준) → 34시간(1/6 기준)',
+         off: '수업 없음: 10/6(창체의 날) · 11/17 · 12/15(2학년 기말고사, 1~3학년 모두 제외)' },
+  thu: { t1: ['3/5', '3/12', '3/19', '3/26', '4/2', '4/9', '4/16', '4/23', '5/7', '5/14', '5/21', '5/28', '6/11', '6/18', '6/25', '7/9', '7/16'],
+         t2: ['8/20', '8/27', '9/3', '9/10', '9/17', '10/1', '10/8', '10/15', '10/22', '11/5', '11/12', '11/26', '12/3', '12/10', '12/17', '12/24'],
+         hours: '32시간(12/18 기준) → 33시간(1/6 기준)',
+         off: '수업 없음: 10/29 · 12/31(창체의 날)' }
+};
+var SPORTS_LATE = { '12/22': 1, '12/29': 1, '1/5': 1, '12/24': 1 };   // 12/21 이후 활동 → 1월(2차)에 입력
+function sportsGradeOf(name) {   // «스2 축구» → 2. 창체 동아리(«동) 여학생스포츠1반») 는 아니다.
+  var m = /^스\s*([123])\b/.exec(String(name || '').trim());
+  return m ? Number(m[1]) : 0;
+}
+function sportsTable(grade) {
+  var box = make('div', 'officers days');
+  box.appendChild(make('p', 'of-title', grade + '학년 학교스포츠클럽 활동일 — 창체 동아리 활동일과 다릅니다 (1회 1시간)'));
+  var bar = make('div', 'cb-bar');
+  var out = make('div');
+  var btns = [];
+  var groups = [['tue', grade + '학년 1~5반 · 화 ' + (grade + 4) + '교시'], ['thu', grade + '학년 6~' + (grade === 1 ? 10 : 9) + '반 · 목 ' + (grade + 4) + '교시']];
+  function show(k) {
+    btns.forEach(function (b, i) { var on = groups[i][0] === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var g = SPORTS_DAYS[k];
+    out.innerHTML = '';
+    out.appendChild(make('p', 'topic-term', '총 이수시간 ' + g.hours));
+    [['1학기', g.t1], ['2학기', g.t2]].forEach(function (t) {
+      out.appendChild(make('p', 'topic-term', t[0] + ' · ' + t[1].length + '회'));
+      var grid = make('ol', 'cb-grid');
+      t[1].forEach(function (d) { grid.appendChild(make('li', SPORTS_LATE[d] ? 'moved' : '', d)); });
+      out.appendChild(grid);
+    });
+    out.appendChild(make('p', 'of-hint', g.off + '. 색칠된 날(12/21 이후)은 1월 6~7일 2차 입력 때 반영합니다.'));
+  }
+  groups.forEach(function (g) {
+    var b = make('button', 'cb-btn', g[1]); b.type = 'button';
+    b.onclick = function (e) { e.preventDefault(); show(g[0]); };
+    btns.push(b); bar.appendChild(b);
+  });
+  box.appendChild(bar); box.appendChild(out);
+  show('tue');
+  return box;
+}
+
 // 활동일 표를 붙일 문장. 동아리는 «이수시간 기준 등록» 문장(기준 등록 때 날짜를 보므로), 자율 · 진로는 «특기사항 입력 여부» 문장.
 function dayKindOf(text) {
   if (/^\[동아리활동\]\s*동아리 이수시간 기준 등록/.test(text)) return '동아리';
@@ -1584,7 +1631,8 @@ function checklistBox(signId, check, enabled, onState, opts) {
       row.appendChild(sentText(it.text.replace(/ \/ /g, '\n')));
       el.appendChild(row);
       // 비담임 화면: 동아리 문장 아래에 동아리 활동일(학년 구분 없음)
-      if (dayKindOf(it.text) === '동아리') el.appendChild(dayTable('동아리', 0));
+      // 학교스포츠클럽 과목(«스N …»)은 창체 동아리 활동일 대신 스포츠클럽 활동일을 보여 준다
+      if (dayKindOf(it.text) === '동아리') { var sg = sportsGradeOf(opts.subject); el.appendChild(sg ? sportsTable(sg) : dayTable('동아리', 0)); }
       // 자유학기 이수시간 문장 아래에 주제선택 수업일
       // 자유학기 이수시간 문장 아래: 이 과목에 해당하는 수업일 표만(화주제 → 화요일반, 목주제 → 목요일반, 진로탐색B → 그 반들)
       if (/^자유학기 이수시간/.test(it.text)) { var dt = subjectDays(opts.subject); if (dt) el.appendChild(dt); }
