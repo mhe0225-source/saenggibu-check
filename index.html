@@ -121,6 +121,9 @@
   .bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
   .group-title { font-size: 1.15rem; font-weight: 700; margin: 34px 0 0; color: var(--ink); letter-spacing: -0.02em; }
   .todo h2 { font-size: 1.15rem; }
+  .bundle-tag { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 12px; border: 2px solid #7b5ea7; border-radius: 12px; background: #f6f2fb; color: #4a3578; font-weight: 800; white-space: nowrap; }
+  .bundle-tag small { font-size: 14px; }
+  .bundle-tag b { font-size: 26px; line-height: 1; }
   .todo .when { margin: 8px 0 0; font-size: 14px; color: var(--ink); font-weight: 500; }
   .sig-thumb { display: block; height: 56px; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; margin-top: 12px; }
   .panel { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--line); }
@@ -588,6 +591,13 @@ function card(todo) {
     ? '서명 ' + todo.progress.done + '/' + todo.progress.total + '과목'
     : (todo.signed ? '서명함 · ' + stamp(todo.signedAt) : '서명 전');
   head.appendChild(make('span', 'chip' + (todo.signed ? '' : ' empty'), chipText));
+  // 제출 카드: 어느 봉투에 내는지 크게(봉투 표지와 같은 보라색)
+  if (todo.bundle) {
+    var bt = make('span', 'bundle-tag');
+    bt.appendChild(make('small', '', '봉투'));
+    bt.appendChild(make('b', '', todo.bundle));
+    head.appendChild(bt);
+  }
   c.appendChild(head);
   c.appendChild(make('p', 'small', todo.sub));
   // 지금 할 수 있는지(서버가 알려 준다). 서명한 카드에는 붙이지 않는다.
