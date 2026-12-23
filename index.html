@@ -121,9 +121,12 @@
   .bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
   .group-title { font-size: 1.15rem; font-weight: 700; margin: 34px 0 0; color: var(--ink); letter-spacing: -0.02em; }
   .todo h2 { font-size: 1.15rem; }
-  .bundle-tag { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 12px; border: 2px solid #7b5ea7; border-radius: 12px; background: #f6f2fb; color: #4a3578; font-weight: 800; white-space: nowrap; }
-  .bundle-tag small { font-size: 14px; }
-  .bundle-tag b { font-size: 26px; line-height: 1; }
+  /* 번호는 크게, 카드 높이는 그대로: 위아래 음수 여백으로 줄 높이를 늘리지 않는다 */
+  .bundle-tag { display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 14px 4px; margin: -12px 0; border: 2px solid #7b5ea7; border-radius: 14px; background: #f6f2fb; color: #4a3578; font-weight: 800; white-space: nowrap; }
+  .bundle-tag small { font-size: 15px; }
+  .bundle-tag b { font-size: 40px; line-height: 1; }
+  /* 휴대폰: 배지가 둘째 줄(서명 표시 옆)로 내려가므로 조금 작게, 아래 글과 겹치지 않게 */
+  @media (max-width: 600px) { .bundle-tag { margin: -7px 0; padding: 1px 12px 3px; } .bundle-tag b { font-size: 32px; } }
   .todo .when { margin: 8px 0 0; font-size: 14px; color: var(--ink); font-weight: 500; }
   .sig-thumb { display: block; height: 56px; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; margin-top: 12px; }
   .panel { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--line); }
