@@ -634,6 +634,9 @@ function card(todo) {
   row.appendChild(b);
   c.appendChild(row);
   var holder = make('div'); c.appendChild(holder);
+  if (todo.signed) row.appendChild(unsignButton(todo,
+    function (r, msg) { notice = msg; render(r); },
+    function (text) { holder.innerHTML = ''; delete OPEN_CARDS[todo.id]; holder.appendChild(make('div', 'msg bad', text)); }));
   // 여러 칸을 함께 펼쳐 둘 수 있다. 펼친 칸은 목록을 새로 그려도(다른 칸 서명 저장 등) 다시 펼쳐 둔다.
   var openIt = function () { holder.innerHTML = ''; holder.appendChild(todo.stage === '제출' ? submitPanel(todo, holder) : signPanel(todo, holder)); };
   b.onclick = function () {
@@ -1535,6 +1538,9 @@ function renderSignCard() {
   row.appendChild(CK.signBtn); box.appendChild(row);
   var holder = make('div'); box.appendChild(holder);
   CK.signHolder = holder;
+  if (t.signed) row.appendChild(unsignButton(t,
+    function () { reloadCheck(); },
+    function (text) { holder.innerHTML = ''; openPad = null; holder.appendChild(make('div', 'msg bad', text)); }));
   var opening = false;   // 빨리 두 번 눌러도 서명 칸은 하나만
   CK.signBtn.onclick = function () {
     if (opening) return;
@@ -1784,12 +1790,16 @@ function renderBidamBundle(box) {
       var img = make('img', 'sig-thumb'); img.src = s.signImg; img.alt = '내 서명';
       card.appendChild(img);
     }
-    if (!s.ready.ok) card.appendChild(make('p', 'bd-warn', s.ready.message));
+    var errOk = s.errReady ? s.errReady.ok : s.ready.ok;   // 옛 서버 답에는 errReady 가 없다
+    if (!s.ready.ok) card.appendChild(make('p', 'bd-warn', s.ready.message + (errOk ? '. 오류는 지금 적을 수 있고, 서명은 모두 제출한 뒤에 합니다' : '')));
     var row = make('div', 'row');
     var errBtn = make('button', 'ghost', '오류 적기');
     var signBtn = make('button', s.signed ? 'ghost' : '', s.signed ? '다시 서명' : '서명하기');
-    errBtn.disabled = !s.ready.ok; signBtn.disabled = !(s.ready.ok && s.check.ok);
+    errBtn.disabled = !errOk; signBtn.disabled = !(s.ready.ok && s.check.ok);
     row.appendChild(errBtn); row.appendChild(signBtn);
+    if (s.signed) row.appendChild(unsignButton({ id: s.signId, title: s.name + ' · ' + t.stage },
+      function (r, msg) { reloadBidam(msg); },
+      function (text) { bdMsg(text, 'bad'); }));
     card.appendChild(row);
     var holder = make('div'); card.appendChild(holder);
     s.signBtn = signBtn; s.holder = holder; s.padOpen = false;
@@ -1881,10 +1891,28 @@ function renderBidamFix(box) {
   row.appendChild(signBtn); sc.appendChild(row);
   var holder = make('div'); sc.appendChild(holder);
   signBtn.onclick = function () { togglePanel(holder, function () { return signPanel(t, holder, reloadBidam); }); };
+  if (t.signed) row.appendChild(unsignButton(t,
+    function (r, msg) { reloadBidam(msg); },
+    function (text) { bdMsg(text, 'bad'); }));
   box.appendChild(sc);
 }
 
 // ───────────── 서명 칸 (손가락 · 마우스로 그린다)
+
+// «서명 취소» 버튼. 서명했을 때만 붙인다. 다음 단계가 이미 서명했으면 서버가 막고 그 까닭을 보여 준다.
+// done(r, msg): 취소한 뒤 화면을 다시 그린다(r 은 할 일 목록). fail(text): 막혔을 때 안내를 띄운다.
+function unsignButton(todo, done, fail) {
+  var b = make('button', 'ghost', '서명 취소');
+  b.onclick = function () {
+    if (!confirm('«' + todo.title + '» 서명을 취소할까요? (기록에는 «취소» 로 남고, 다시 서명할 수 있습니다)')) return;
+    b.disabled = true;
+    google.script.run
+      .withSuccessHandler(function (r) { delete OPEN_CARDS[todo.id]; done(r, '«' + todo.title + '» 서명을 취소했습니다. 다시 서명할 수 있습니다.'); })
+      .withFailureHandler(function (e) { b.disabled = false; fail(errText(e)); })
+      .cancelSignature(ME, todo.id);
+  };
+  return b;
+}
 
 // after 가 있으면 서명을 저장한 뒤 할 일 목록으로 돌아가지 않고 after() 를 부른다(비담임 점검 화면에서 과목마다 서명할 때)
 function signPanel(todo, holder, after) {
