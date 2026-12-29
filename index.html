@@ -1360,7 +1360,14 @@ function errorArea(sec) {
           .cancelError(ME, CK.data.task.id, e.id);
       });
     };
-    var r = make('div', 'row'); r.appendChild(cancel); item.appendChild(r);
+    var edit = make('button', 'ghost mini', '오류 수정');
+    var editHolder = make('div');
+    edit.onclick = function () {
+      if (editHolder.firstChild) { editHolder.innerHTML = ''; return; }
+      editHolder.appendChild(errorForm(sec, editHolder, e));
+    };
+    var r = make('div', 'row'); r.appendChild(edit); r.appendChild(cancel); item.appendChild(r);
+    item.appendChild(editHolder);
     box.appendChild(item);
   });
   var open = make('button', 'ghost mini', '오류 적기');
@@ -1382,7 +1389,7 @@ function field(labelText, control) {
   return f;
 }
 
-function errorForm(sec, holder) {
+function errorForm(sec, holder, old) {
   var form = make('div', 'panel');
   var hak = make('input'); hak.type = 'text'; hak.inputMode = 'numeric'; hak.maxLength = 10; hak.autocomplete = 'off';
   var nm = make('input'); nm.type = 'text'; nm.maxLength = 20; nm.autocomplete = 'off';
@@ -1391,8 +1398,9 @@ function errorForm(sec, holder) {
   form.appendChild(field('학생 이름', nm));
   form.appendChild(field('오류 내용', ta));
   form.appendChild(make('p', 'small', '학생 학번과 이름을 꼭 적어 주세요.'));
+  if (old) { hak.value = old.hakbeon || ''; nm.value = old.name || ''; ta.value = old.content || ''; }
   var row = make('div', 'row');
-  var save = make('button', '', '오류 저장');
+  var save = make('button', '', old ? '고친 내용 저장' : '오류 저장');
   var close = make('button', 'ghost', '닫기');
   row.appendChild(save); row.appendChild(close); form.appendChild(row);
   var out = make('div'); out.setAttribute('aria-live', 'polite'); form.appendChild(out);
@@ -1402,13 +1410,15 @@ function errorForm(sec, holder) {
     if (!ta.value.trim()) { out.appendChild(make('div', 'msg bad', '오류 내용을 적어 주세요')); return; }
     save.disabled = true; close.disabled = true;
     whenIdle(function () {
-      google.script.run
+      var run = google.script.run
         .withSuccessHandler(function (r) { CK.data = r; renderCheck(); })
         .withFailureHandler(function (e) {
           save.disabled = false; close.disabled = false;
           out.innerHTML = ''; out.appendChild(make('div', 'msg bad', errText(e)));
-        })
-        .addError(ME, CK.data.task.id, { head: sec.name, hakbeon: hak.value, name: nm.value, content: ta.value });
+        });
+      var val = { head: sec.name, hakbeon: hak.value, name: nm.value, content: ta.value };
+      if (old) run.editError(ME, CK.data.task.id, old.id, val);
+      else run.addError(ME, CK.data.task.id, val);
     });
   };
   return form;
@@ -1779,7 +1789,14 @@ function renderBidamBundle(box) {
               .withFailureHandler(function (er) { cancel.disabled = false; bdMsg(errText(er), 'bad'); })
               .cancelBidamError(ME, t.id, e.id);
           };
-          var r0 = make('div', 'row'); r0.appendChild(cancel); item.appendChild(r0);
+          var edit = make('button', 'ghost mini', '오류 수정');
+          var editHolder = make('div');
+          edit.onclick = function () {
+            if (editHolder.firstChild) { editHolder.innerHTML = ''; return; }
+            editHolder.appendChild(bidamErrorForm(s, editHolder, e));
+          };
+          var r0 = make('div', 'row'); r0.appendChild(edit); r0.appendChild(cancel); item.appendChild(r0);
+          item.appendChild(editHolder);
         }
         eb.appendChild(item);
       });
@@ -1817,7 +1834,7 @@ function renderBidamBundle(box) {
 }
 
 // 비담임 오류 적기: 학번 · 이름은 꼭 적는다
-function bidamErrorForm(s, holder) {
+function bidamErrorForm(s, holder, old) {
   var form = make('div', 'panel');
   var hak = make('input'); hak.type = 'text'; hak.inputMode = 'numeric'; hak.maxLength = 10; hak.autocomplete = 'off';
   var nm = make('input'); nm.type = 'text'; nm.maxLength = 20; nm.autocomplete = 'off';
@@ -1826,23 +1843,26 @@ function bidamErrorForm(s, holder) {
   form.appendChild(field('학생 이름', nm));
   form.appendChild(field('오류 내용', ta));
   form.appendChild(make('p', 'small', '학생 학번과 이름을 꼭 적어 주세요.'));
+  if (old) { hak.value = old.hakbeon || ''; nm.value = old.name || ''; ta.value = old.content || ''; }
   var row = make('div', 'row');
-  var save = make('button', '', '오류 저장');
+  var save = make('button', '', old ? '고친 내용 저장' : '오류 저장');
   var close = make('button', 'ghost', '닫기');
   row.appendChild(save); row.appendChild(close); form.appendChild(row);
   var out = make('div'); out.setAttribute('aria-live', 'polite'); form.appendChild(out);
-  close.onclick = function () { holder.innerHTML = ''; openPad = null; };
+  close.onclick = function () { holder.innerHTML = ''; if (!old) openPad = null; };
   save.onclick = function () {
     out.innerHTML = '';
     if (!ta.value.trim()) { out.appendChild(make('div', 'msg bad', '오류 내용을 적어 주세요')); return; }
     save.disabled = true; close.disabled = true;
-    google.script.run
-      .withSuccessHandler(function (r) { BD = r; renderBidam('오류를 저장했습니다.'); })
+    var run = google.script.run
+      .withSuccessHandler(function (r) { BD = r; renderBidam(old ? '오류를 고쳤습니다.' : '오류를 저장했습니다.'); })
       .withFailureHandler(function (e) {
         save.disabled = false; close.disabled = false;
         out.innerHTML = ''; out.appendChild(make('div', 'msg bad', errText(e)));
-      })
-      .addBidamError(ME, BD.task.id, s.id, { hakbeon: hak.value, name: nm.value, content: ta.value });
+      });
+    var val = { hakbeon: hak.value, name: nm.value, content: ta.value };
+    if (old) run.editBidamError(ME, BD.task.id, old.id, val);
+    else run.addBidamError(ME, BD.task.id, s.id, val);
   };
   return form;
 }
