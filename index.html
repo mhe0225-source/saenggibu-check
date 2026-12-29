@@ -1808,7 +1808,7 @@ function renderBidamBundle(box) {
       card.appendChild(img);
     }
     var errOk = s.errReady ? s.errReady.ok : s.ready.ok;   // 옛 서버 답에는 errReady 가 없다
-    if (!s.ready.ok) card.appendChild(make('p', 'bd-warn', s.ready.message + (errOk ? '. 오류는 지금 적을 수 있고, 서명은 모두 제출한 뒤에 합니다' : '')));
+    if (!s.ready.ok) card.appendChild(make('p', 'bd-warn', s.ready.message + (errOk ? '. 오류는 지금 적을 수 있고, 서명은 ' + (t.stage === 'B점검' ? 'A점검이 끝난 뒤에' : '모두 제출한 뒤에') + ' 합니다' : '')));
     var row = make('div', 'row');
     var errBtn = make('button', 'ghost', '오류 적기');
     var signBtn = make('button', s.signed ? 'ghost' : '', s.signed ? '다시 서명' : '서명하기');
