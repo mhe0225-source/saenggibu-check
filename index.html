@@ -440,7 +440,8 @@ var notice = '';
 var UNSIGN_ASK = '이미 서명하셨습니다. 체크를 풀면 서명이 취소되고, 다시 모두 체크한 뒤 서명해야 합니다. 체크를 풀까요?';
 var UNSIGNED_MSG = '체크를 풀어 서명이 취소됐습니다. 다시 모두 체크한 뒤 서명해 주세요.';
 var UNFIX_ASK = '이미 서명하셨습니다. «수정했어요» 를 풀면 서명이 취소되고, 다시 모두 고친 뒤 서명해야 합니다. 풀까요?';
-var UNFIXED_MSG = '«수정했어요» 를 풀어 서명이 취소됐습니다. 모두 고친 뒤 다시 서명해 주세요(같은 과목을 쓴 다른 선생님의 서명도 함께 취소됩니다).';
+var UNFIXED_MSG = '«수정했어요» 를 풀어 서명이 취소됐습니다. 모두 고친 뒤 다시 서명해 주세요(그 학생 반을 맡은 다른 선생님의 서명도 함께 취소됩니다).';
+var UNFIXED_OTHER_MSG = '«수정했어요» 를 풀어, 그 학생 반을 맡은 선생님의 수정 확인 서명이 취소됐습니다.';
 // «6반~10반» 같은 범위가 «~» 앞뒤에서 줄이 갈리지 않게 붙여 둔다(보이는 글만, 저장 · 복사되는 글은 그대로)
 function keepRange(t) { return String(t).replace(/(\S)~(\S)/g, '$1\u2060~\u2060$2'); }
 
@@ -1879,14 +1880,15 @@ function renderBidamFix(box) {
     var item = make('div', 'err-item');
     item.appendChild(make('p', '', e.content));
     item.appendChild(make('p', 'who', errorLine(e)));
+    if (e.otherClass) item.appendChild(make('p', 'small', '다른 반 학생 오류예요. 내 서명과는 상관없어요(고쳐 주셔도 됩니다).'));
     var lab = make('label', 'fix-check');
     var cb = make('input'); cb.type = 'checkbox'; cb.checked = e.status === '처리완료';
     lab.appendChild(cb); lab.appendChild(make('span', '', '수정했어요'));
     cb.onchange = function () {
-      if (!cb.checked && t.signed && !confirm(UNFIX_ASK)) { cb.checked = true; return; }
+      if (!cb.checked && t.signed && !e.otherClass && !confirm(UNFIX_ASK)) { cb.checked = true; return; }
       cb.disabled = true;
       google.script.run
-        .withSuccessHandler(function (r) { BD = r; renderBidam(r.unsigned ? UNFIXED_MSG : ''); })
+        .withSuccessHandler(function (r) { BD = r; renderBidam(r.mineUnsigned ? UNFIXED_MSG : (r.unsigned ? UNFIXED_OTHER_MSG : '')); })
         .withFailureHandler(function (er) { cb.disabled = false; cb.checked = !cb.checked; bdMsg(errText(er), 'bad'); })
         .resolveBidamError(ME, t.id, e.id, cb.checked);
     };
@@ -1904,7 +1906,8 @@ function renderBidamFix(box) {
     var img = make('img', 'sig-thumb'); img.src = t.signImg; img.alt = '내 서명';
     sc.appendChild(img);
   }
-  sc.appendChild(make('p', 'small hint', d.ready.ok ? (d.errors.length ? '모두 고쳤습니다. 서명해 주세요.' : '오류가 없습니다. 최종 확인 서명을 해 주세요.') : d.ready.message));
+  var myErrs = d.errors.filter(function (e) { return !e.otherClass; });
+  sc.appendChild(make('p', 'small hint', d.ready.ok ? (myErrs.length ? (d.myClass ? '내 반(' + d.myClass + ') 오류를 모두 고쳤습니다. 서명해 주세요.' : '모두 고쳤습니다. 서명해 주세요.') : (d.myClass ? '내 반(' + d.myClass + ')에는 오류가 없습니다. 최종 확인 서명을 해 주세요.' : '오류가 없습니다. 최종 확인 서명을 해 주세요.')) : d.ready.message));
   var row = make('div', 'row');
   var signBtn = make('button', t.signed ? 'ghost' : '', t.signed ? '다시 서명' : '서명하기');
   signBtn.disabled = !d.ready.ok;
